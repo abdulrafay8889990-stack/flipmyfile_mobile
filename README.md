@@ -1,56 +1,46 @@
-# Welcome to your Expo app 👋
+# FlipMyFile Mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Offline file tools for Android and iPhone (Expo / React Native). Files are processed on the phone;
+the network is used only for sign-in and the licence check against `api.flipmyfile.space`.
 
-## Get started
-
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
+## Develop
 ```bash
-npm run reset-project
+npm install
+npm test            # licence + PDF engine tests
+npm run typecheck
+npx expo prebuild -p android --clean   # native modules: no Expo Go
+npx expo run:android
+```
+Point a dev build at a local backend with `FMF_API_URL=http://10.0.2.2:4000 FMF_SITE_URL=http://10.0.2.2:5173`.
+
+## Two channels
+- `APP_CHANNEL=web`: the APK on flipmyfile.space/mobile. The locked screen links to pricing.
+- `APP_CHANNEL=store` (default): Google Play / App Store. Sign-in only, no prices or purchase links.
+
+## Release builds
+**Android APK (website), on Windows:**
+```powershell
+$env:APP_CHANNEL='web'; npx expo prebuild -p android --clean
+cd android; .\gradlew.bat assembleRelease     # app\build\outputs\apk\release\app-release.apk
+```
+**Android AAB (Play Store):** same with `$env:APP_CHANNEL='store'` and `.\gradlew.bat bundleRelease`.
+
+Release signing reads `FMF_UPLOAD_*` from `%USERPROFILE%\.gradle\gradle.properties`; the keystore is
+`%USERPROFILE%\.fmf-keys\android-upload.jks`. **Never commit either.** Back the keystore up: Play needs
+the same upload key for every update.
+
+**iPhone:** needs an Apple Developer account and EAS (cloud Mac):
+```bash
+npm i -g eas-cli
+eas login
+eas build -p ios --profile store
+eas submit -p ios --profile store
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Tool list
+`src/tools/registry.json` is exported from the web repo so names and options match the website:
+```bash
+cd ../flipmyfile && npx tsx packages/shared/scripts/export-mobile-registry.ts ../flipmyfile_mobile/src/tools/registry.json
+```
 
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Store texts and privacy answers: [store/listing.md](store/listing.md).

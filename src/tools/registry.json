@@ -1,0 +1,2575 @@
+{
+  "categories": [
+    {
+      "id": "organize",
+      "name": "Organize PDF",
+      "description": "Combine, split and rearrange pages.",
+      "tools": [
+        "merge",
+        "split",
+        "remove-pages",
+        "extract-pages",
+        "organize",
+        "scan-to-pdf"
+      ]
+    },
+    {
+      "id": "optimize",
+      "name": "Optimize PDF",
+      "description": "Make documents smaller, sounder and searchable.",
+      "tools": [
+        "compress",
+        "repair-pdf",
+        "ocr-pdf"
+      ]
+    },
+    {
+      "id": "convert-to",
+      "name": "Convert to PDF",
+      "description": "Turn images, Office files and webpages into PDF.",
+      "tools": [
+        "images-to-pdf",
+        "word-to-pdf",
+        "docx-to-pdf",
+        "powerpoint-to-pdf",
+        "excel-to-pdf",
+        "html-to-pdf",
+        "heic-to-pdf",
+        "epub-to-pdf"
+      ]
+    },
+    {
+      "id": "convert-from",
+      "name": "Convert from PDF",
+      "description": "Take a PDF out to images, Office formats, ebooks or the archiving standard.",
+      "tools": [
+        "pdf-to-jpg",
+        "pdf-to-word",
+        "pdf-to-powerpoint",
+        "pdf-to-excel",
+        "pdf-to-pdfa",
+        "pdf-to-epub"
+      ]
+    },
+    {
+      "id": "edit",
+      "name": "Edit PDF",
+      "description": "Rotate, stamp, crop, annotate and fill in documents.",
+      "tools": [
+        "rotate",
+        "page-numbers",
+        "watermark",
+        "crop-pdf",
+        "edit-pdf",
+        "pdf-forms",
+        "pdf-metadata"
+      ]
+    },
+    {
+      "id": "security",
+      "name": "PDF security",
+      "description": "Passwords, signatures, redaction and version checks.",
+      "tools": [
+        "unlock-pdf",
+        "protect-pdf",
+        "sign-pdf",
+        "redact-pdf",
+        "compare-pdf"
+      ]
+    },
+    {
+      "id": "intelligence",
+      "name": "PDF Intelligence",
+      "description": "Read, summarise and translate with AI.",
+      "tools": [
+        "summarize-pdf",
+        "translate-pdf",
+        "pdf-to-markdown"
+      ]
+    },
+    {
+      "id": "image-converter",
+      "name": "Image Converter",
+      "description": "Change any image format — HEIC, WebP, JFIF, PNG, JPG and SVG.",
+      "tools": [
+        "convert-image",
+        "webp-to-png",
+        "jfif-to-png",
+        "png-to-svg",
+        "heic-to-jpg",
+        "heic-to-png",
+        "webp-to-jpg",
+        "svg-converter",
+        "image-to-svg"
+      ]
+    },
+    {
+      "id": "converters",
+      "name": "File Converters",
+      "description": "Convert PDFs, documents and ebooks into the format you need.",
+      "tools": [
+        "pdf-converter",
+        "document-converter",
+        "ebook-converter"
+      ]
+    },
+    {
+      "id": "images",
+      "name": "Images & Text",
+      "description": "Read text out of images and make QR codes.",
+      "tools": [
+        "ocr-image",
+        "extract-text",
+        "text-to-qr"
+      ]
+    },
+    {
+      "id": "image-tools",
+      "name": "Compress & Resize Images",
+      "description": "Make photos smaller in size or dimensions.",
+      "tools": [
+        "compress-image",
+        "resize-image"
+      ]
+    },
+    {
+      "id": "media-convert",
+      "name": "Video & Audio Converter",
+      "description": "Change video and audio formats, and turn clips into GIFs.",
+      "tools": [
+        "video-converter",
+        "audio-converter",
+        "video-to-gif"
+      ]
+    },
+    {
+      "id": "media-edit",
+      "name": "Edit Video & Audio",
+      "description": "Compress videos, cut clips and pull the sound out.",
+      "tools": [
+        "compress-video",
+        "trim-media",
+        "extract-audio"
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "merge",
+      "slug": "merge-pdf",
+      "name": "Merge PDF",
+      "description": "Combine multiple PDFs into one document, in the order you choose.",
+      "accept": "application/pdf",
+      "multiple": true,
+      "minFiles": 2,
+      "maxFiles": 20,
+      "output": "pdf",
+      "fields": []
+    },
+    {
+      "id": "split",
+      "slug": "split-pdf",
+      "name": "Split PDF",
+      "description": "Split a PDF into separate files — every page, or custom ranges.",
+      "accept": "application/pdf",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "zip",
+      "fields": [
+        {
+          "name": "mode",
+          "label": "Split mode",
+          "type": "select",
+          "defaultValue": "all",
+          "options": [
+            {
+              "value": "all",
+              "label": "Every page separately"
+            },
+            {
+              "value": "ranges",
+              "label": "Custom ranges"
+            },
+            {
+              "value": "selected",
+              "label": "Selected pages",
+              "hint": "Each chosen page becomes its own PDF"
+            }
+          ]
+        },
+        {
+          "name": "ranges",
+          "showWhen": {
+            "field": "mode",
+            "equals": [
+              "ranges"
+            ]
+          },
+          "label": "Ranges",
+          "type": "text",
+          "placeholder": "1-3,4-6",
+          "help": "Each range becomes its own PDF."
+        },
+        {
+          "name": "pages",
+          "showWhen": {
+            "field": "mode",
+            "equals": [
+              "selected"
+            ]
+          },
+          "label": "Individual pages",
+          "type": "text",
+          "placeholder": "5,7",
+          "help": "Each selected page becomes a separate PDF; duplicates are ignored."
+        }
+      ]
+    },
+    {
+      "id": "extract-pages",
+      "slug": "extract-pdf-pages",
+      "name": "Extract Pages",
+      "description": "Pull specific pages out of a PDF into a new document.",
+      "accept": "application/pdf",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "pdf",
+      "fields": [
+        {
+          "name": "selectionMode",
+          "label": "Selection mode",
+          "type": "select",
+          "defaultValue": "ranges",
+          "options": [
+            {
+              "value": "ranges",
+              "label": "Ranges and pages"
+            },
+            {
+              "value": "individual",
+              "label": "Individual pages"
+            }
+          ]
+        },
+        {
+          "name": "pages",
+          "label": "Pages to keep",
+          "type": "text",
+          "placeholder": "1-3,5",
+          "help": "Ranges preserve their direction (8-5 means 8,7,6,5). Duplicates are ignored."
+        }
+      ]
+    },
+    {
+      "id": "remove-pages",
+      "slug": "remove-pdf-pages",
+      "name": "Remove Pages",
+      "description": "Delete unwanted pages from a PDF.",
+      "accept": "application/pdf",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "pdf",
+      "fields": [
+        {
+          "name": "pages",
+          "label": "Pages to remove",
+          "type": "text",
+          "placeholder": "2,5-7",
+          "help": "Comma-separated pages and ranges."
+        }
+      ]
+    },
+    {
+      "id": "organize",
+      "slug": "organize-pdf",
+      "name": "Organize PDF",
+      "description": "Reorder pages into any sequence you like.",
+      "accept": "application/pdf",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "pdf",
+      "fields": [
+        {
+          "name": "order",
+          "label": "New page order",
+          "type": "text",
+          "placeholder": "3,1,2",
+          "help": "List every page in the order you want. Ranges allowed."
+        }
+      ]
+    },
+    {
+      "id": "rotate",
+      "slug": "rotate-pdf",
+      "name": "Rotate PDF",
+      "description": "Turn pages 90°, 180° or 270°.",
+      "accept": "application/pdf",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "pdf",
+      "fields": [
+        {
+          "name": "degrees",
+          "label": "Rotation",
+          "type": "select",
+          "defaultValue": "90",
+          "options": [
+            {
+              "value": "90",
+              "label": "90° clockwise"
+            },
+            {
+              "value": "180",
+              "label": "180°"
+            },
+            {
+              "value": "270",
+              "label": "270° clockwise"
+            }
+          ]
+        },
+        {
+          "name": "pages",
+          "label": "Pages (optional)",
+          "type": "text",
+          "placeholder": "1-3",
+          "help": "Leave blank to rotate every page."
+        }
+      ]
+    },
+    {
+      "id": "page-numbers",
+      "slug": "add-page-numbers",
+      "name": "Add Page Numbers",
+      "description": "Stamp page numbers onto every page.",
+      "accept": "application/pdf",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "pdf",
+      "fields": [
+        {
+          "name": "position",
+          "label": "Position",
+          "type": "select",
+          "defaultValue": "bottom-center",
+          "options": [
+            {
+              "value": "bottom-center",
+              "label": "Bottom center"
+            },
+            {
+              "value": "bottom-right",
+              "label": "Bottom right"
+            },
+            {
+              "value": "bottom-left",
+              "label": "Bottom left"
+            },
+            {
+              "value": "top-center",
+              "label": "Top center"
+            },
+            {
+              "value": "top-right",
+              "label": "Top right"
+            },
+            {
+              "value": "top-left",
+              "label": "Top left"
+            }
+          ]
+        },
+        {
+          "name": "startAt",
+          "label": "Start at",
+          "type": "number",
+          "defaultValue": 1,
+          "min": 1
+        },
+        {
+          "name": "fontSize",
+          "label": "Font size",
+          "type": "number",
+          "defaultValue": 12,
+          "min": 6,
+          "max": 48
+        }
+      ]
+    },
+    {
+      "id": "watermark",
+      "slug": "watermark-pdf",
+      "name": "Watermark PDF",
+      "description": "Overlay text across every page.",
+      "accept": "application/pdf",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "pdf",
+      "fields": [
+        {
+          "name": "text",
+          "label": "Watermark text",
+          "type": "text",
+          "placeholder": "CONFIDENTIAL"
+        },
+        {
+          "name": "fontSize",
+          "label": "Font size",
+          "type": "number",
+          "defaultValue": 48,
+          "min": 8,
+          "max": 144
+        },
+        {
+          "name": "opacity",
+          "label": "Opacity",
+          "type": "number",
+          "defaultValue": 0.2,
+          "min": 0.05,
+          "max": 1,
+          "step": 0.05
+        },
+        {
+          "name": "rotation",
+          "label": "Rotation",
+          "type": "number",
+          "defaultValue": 45,
+          "min": -90,
+          "max": 90
+        }
+      ]
+    },
+    {
+      "id": "images-to-pdf",
+      "slug": "jpg-to-pdf",
+      "name": "JPG to PDF",
+      "description": "Turn JPG, PNG, WebP and HEIC images into a single PDF.",
+      "accept": "image/jpeg,image/png,image/webp,image/heic,image/heif,.jfif,.heic,.heif",
+      "multiple": true,
+      "minFiles": 1,
+      "maxFiles": 50,
+      "output": "pdf",
+      "fields": [
+        {
+          "name": "orientation",
+          "label": "Page orientation",
+          "type": "select",
+          "defaultValue": "portrait",
+          "options": [
+            {
+              "value": "portrait",
+              "label": "Portrait"
+            },
+            {
+              "value": "landscape",
+              "label": "Landscape"
+            }
+          ]
+        },
+        {
+          "name": "pageSize",
+          "label": "Page size",
+          "type": "select",
+          "defaultValue": "a4",
+          "options": [
+            {
+              "value": "a4",
+              "label": "A4",
+              "hint": "297 x 210 mm"
+            },
+            {
+              "value": "letter",
+              "label": "US Letter",
+              "hint": "8.5 x 11 in"
+            },
+            {
+              "value": "fit",
+              "label": "Same as image",
+              "hint": "Page matches the image"
+            }
+          ]
+        },
+        {
+          "name": "margin",
+          "label": "Margin",
+          "type": "select",
+          "defaultValue": "0",
+          "options": [
+            {
+              "value": "0",
+              "label": "No margin"
+            },
+            {
+              "value": "20",
+              "label": "Small"
+            },
+            {
+              "value": "40",
+              "label": "Big"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pdf-to-jpg",
+      "slug": "pdf-to-jpg",
+      "name": "PDF to JPG",
+      "description": "Convert each page of your PDF into JPG or PNG images.",
+      "accept": "application/pdf",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "zip",
+      "fields": [
+        {
+          "name": "format",
+          "label": "Image format",
+          "type": "select",
+          "defaultValue": "jpeg",
+          "options": [
+            {
+              "value": "jpeg",
+              "label": "JPG"
+            },
+            {
+              "value": "png",
+              "label": "PNG"
+            }
+          ]
+        },
+        {
+          "name": "quality",
+          "label": "Image quality",
+          "type": "number",
+          "defaultValue": 80,
+          "min": 10,
+          "max": 100
+        }
+      ]
+    },
+    {
+      "id": "compress",
+      "slug": "compress-pdf",
+      "name": "Compress PDF",
+      "description": "Reduce PDF file size while maintaining visual quality.",
+      "accept": "application/pdf",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "pdf",
+      "fields": [
+        {
+          "name": "tier",
+          "label": "Compression level",
+          "type": "select",
+          "defaultValue": "ebook",
+          "options": [
+            {
+              "value": "screen",
+              "label": "Extreme compression",
+              "hint": "Smallest file, lower image quality"
+            },
+            {
+              "value": "ebook",
+              "label": "Recommended compression",
+              "hint": "Good quality, good compression"
+            },
+            {
+              "value": "printer",
+              "label": "Less compression",
+              "hint": "High quality, larger file"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "word-to-pdf",
+      "slug": "word-to-pdf",
+      "name": "WORD to PDF",
+      "description": "Convert Word documents to PDF, keeping their layout and fonts.",
+      "accept": ".doc,.docx,.rtf,.odt",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "pdf",
+      "fields": []
+    },
+    {
+      "id": "powerpoint-to-pdf",
+      "slug": "powerpoint-to-pdf",
+      "name": "POWERPOINT to PDF",
+      "description": "Turn a slide deck into a PDF — one page per slide.",
+      "accept": ".ppt,.pptx,.odp",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "pdf",
+      "fields": []
+    },
+    {
+      "id": "excel-to-pdf",
+      "slug": "excel-to-pdf",
+      "name": "EXCEL to PDF",
+      "description": "Convert spreadsheets to PDF, sheet by sheet.",
+      "accept": ".xls,.xlsx,.ods,.csv",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "pdf",
+      "fields": []
+    },
+    {
+      "id": "pdf-to-word",
+      "slug": "pdf-to-word",
+      "name": "PDF to WORD",
+      "description": "Turn a PDF back into an editable Word document.",
+      "accept": "application/pdf",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "office",
+      "fields": []
+    },
+    {
+      "id": "pdf-to-powerpoint",
+      "slug": "pdf-to-powerpoint",
+      "name": "PDF to POWERPOINT",
+      "description": "Turn every page of a PDF into a PowerPoint slide.",
+      "accept": "application/pdf",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "office",
+      "fields": []
+    },
+    {
+      "id": "pdf-to-excel",
+      "slug": "pdf-to-excel",
+      "name": "PDF to EXCEL",
+      "description": "Pull a PDF into a spreadsheet you can edit.",
+      "accept": "application/pdf",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "office",
+      "fields": []
+    },
+    {
+      "id": "ocr-pdf",
+      "slug": "ocr-pdf",
+      "name": "OCR PDF",
+      "description": "Read the text out of a scanned PDF with OCR.",
+      "accept": "application/pdf",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "txt",
+      "fields": [
+        {
+          "name": "language",
+          "label": "Document language",
+          "type": "select",
+          "defaultValue": "eng",
+          "options": [
+            {
+              "value": "eng",
+              "label": "English"
+            },
+            {
+              "value": "spa",
+              "label": "Spanish"
+            },
+            {
+              "value": "fra",
+              "label": "French"
+            },
+            {
+              "value": "deu",
+              "label": "German"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "html-to-pdf",
+      "slug": "html-to-pdf",
+      "name": "HTML to PDF",
+      "description": "Turn a webpage — or HTML you paste in — into a clean PDF.",
+      "accept": "",
+      "multiple": false,
+      "minFiles": 0,
+      "maxFiles": 0,
+      "output": "pdf",
+      "fields": [
+        {
+          "name": "source",
+          "label": "Convert from",
+          "type": "select",
+          "defaultValue": "url",
+          "options": [
+            {
+              "value": "url",
+              "label": "Website URL"
+            },
+            {
+              "value": "html",
+              "label": "HTML code"
+            }
+          ]
+        },
+        {
+          "name": "url",
+          "label": "Website URL",
+          "type": "text",
+          "placeholder": "https://example.com",
+          "showWhen": {
+            "field": "source",
+            "equals": [
+              "url"
+            ]
+          },
+          "help": "Public pages only. Pages behind a login will show the login screen."
+        },
+        {
+          "name": "html",
+          "label": "HTML code",
+          "type": "textarea",
+          "placeholder": "<h1>Invoice #1024</h1>\n<p>Thanks for your order.</p>",
+          "showWhen": {
+            "field": "source",
+            "equals": [
+              "html"
+            ]
+          },
+          "help": "Inline styles and <style> blocks work. Scripts are not run."
+        }
+      ]
+    },
+    {
+      "id": "protect-pdf",
+      "slug": "protect-pdf",
+      "name": "Protect PDF",
+      "description": "Encrypt your PDF with a password.",
+      "accept": "application/pdf",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "pdf",
+      "fields": [
+        {
+          "name": "password",
+          "label": "Password",
+          "type": "password",
+          "placeholder": "Enter password"
+        }
+      ]
+    },
+    {
+      "id": "unlock-pdf",
+      "slug": "unlock-pdf",
+      "name": "Unlock PDF",
+      "description": "Remove password protection from a PDF.",
+      "accept": "application/pdf",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "pdf",
+      "fields": [
+        {
+          "name": "password",
+          "label": "Current Password",
+          "type": "password",
+          "placeholder": "Enter password"
+        }
+      ]
+    },
+    {
+      "id": "extract-text",
+      "slug": "extract-text",
+      "name": "Extract Text",
+      "description": "Extract text from PDFs or images.",
+      "accept": "application/pdf,image/jpeg,image/png",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "txt",
+      "fields": [
+        {
+          "name": "language",
+          "label": "Document language (for images/OCR)",
+          "type": "select",
+          "defaultValue": "eng",
+          "options": [
+            {
+              "value": "eng",
+              "label": "English"
+            },
+            {
+              "value": "spa",
+              "label": "Spanish"
+            },
+            {
+              "value": "fra",
+              "label": "French"
+            },
+            {
+              "value": "deu",
+              "label": "German"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "text-to-qr",
+      "slug": "qr-code-generator",
+      "name": "Text to QR Code",
+      "description": "Turn a link, note or Wi-Fi string into a QR code.",
+      "accept": "",
+      "multiple": false,
+      "minFiles": 0,
+      "maxFiles": 0,
+      "output": "image",
+      "fields": [
+        {
+          "name": "text",
+          "label": "Text or URL",
+          "type": "text",
+          "placeholder": "https://example.com"
+        },
+        {
+          "name": "format",
+          "label": "Format",
+          "type": "select",
+          "defaultValue": "png",
+          "options": [
+            {
+              "value": "png",
+              "label": "PNG image"
+            },
+            {
+              "value": "svg",
+              "label": "SVG (vector)"
+            }
+          ]
+        },
+        {
+          "name": "size",
+          "label": "Size (px)",
+          "type": "number",
+          "defaultValue": 512,
+          "min": 128,
+          "max": 2048
+        },
+        {
+          "name": "margin",
+          "label": "Quiet zone",
+          "type": "number",
+          "defaultValue": 2,
+          "min": 0,
+          "max": 16
+        },
+        {
+          "name": "correction",
+          "label": "Error correction",
+          "type": "select",
+          "defaultValue": "M",
+          "help": "Higher survives more damage but packs less data.",
+          "options": [
+            {
+              "value": "L",
+              "label": "Low (7%)"
+            },
+            {
+              "value": "M",
+              "label": "Medium (15%)"
+            },
+            {
+              "value": "Q",
+              "label": "Quartile (25%)"
+            },
+            {
+              "value": "H",
+              "label": "High (30%)"
+            }
+          ]
+        },
+        {
+          "name": "dark",
+          "label": "Foreground",
+          "type": "text",
+          "defaultValue": "#171717"
+        },
+        {
+          "name": "light",
+          "label": "Background",
+          "type": "text",
+          "defaultValue": "#ffffff"
+        }
+      ]
+    },
+    {
+      "id": "convert-image",
+      "slug": "image-converter",
+      "name": "Image Converter",
+      "description": "Turn HEIC, WebP, JFIF, SVG, GIF or TIFF into PNG, JPG, WebP or AVIF — and resize. Drop several and get a ZIP.",
+      "accept": "image/jpeg,image/png,image/webp,image/avif,image/gif,image/tiff,image/heic,image/heif,.jfif,.heic,.heif,image/svg+xml,.svg",
+      "multiple": true,
+      "minFiles": 1,
+      "maxFiles": 30,
+      "output": "image",
+      "fields": [
+        {
+          "name": "format",
+          "label": "Convert to",
+          "type": "select",
+          "defaultValue": "webp",
+          "options": [
+            {
+              "value": "webp",
+              "label": "WebP"
+            },
+            {
+              "value": "png",
+              "label": "PNG"
+            },
+            {
+              "value": "jpeg",
+              "label": "JPG"
+            },
+            {
+              "value": "avif",
+              "label": "AVIF"
+            }
+          ]
+        },
+        {
+          "name": "quality",
+          "label": "Quality",
+          "type": "number",
+          "defaultValue": 82,
+          "min": 1,
+          "max": 100
+        },
+        {
+          "name": "width",
+          "label": "Width (px)",
+          "type": "number",
+          "defaultValue": 0,
+          "min": 0,
+          "help": "0 keeps the original size."
+        },
+        {
+          "name": "height",
+          "label": "Height (px)",
+          "type": "number",
+          "defaultValue": 0,
+          "min": 0
+        },
+        {
+          "name": "fit",
+          "label": "Resize mode",
+          "type": "select",
+          "defaultValue": "inside",
+          "options": [
+            {
+              "value": "inside",
+              "label": "Fit inside"
+            },
+            {
+              "value": "cover",
+              "label": "Cover (crop)"
+            },
+            {
+              "value": "fill",
+              "label": "Stretch"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "image-to-svg",
+      "slug": "image-to-svg",
+      "name": "Image to SVG",
+      "description": "Trace a PNG or JPG into scalable vector artwork.",
+      "accept": "image/jpeg,image/png,image/webp,image/avif,image/gif,image/tiff,image/heic,image/heif,.jfif,.heic,.heif",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "image",
+      "fields": [
+        {
+          "name": "threshold",
+          "label": "Threshold",
+          "type": "number",
+          "defaultValue": -1,
+          "min": -1,
+          "max": 255,
+          "help": "-1 picks automatically. Best on logos and line art, not photos."
+        },
+        {
+          "name": "color",
+          "label": "Trace colour",
+          "type": "text",
+          "defaultValue": "#171717"
+        },
+        {
+          "name": "background",
+          "label": "Background",
+          "type": "text",
+          "defaultValue": "transparent"
+        }
+      ]
+    },
+    {
+      "id": "crop-pdf",
+      "slug": "crop-pdf",
+      "name": "Crop PDF",
+      "description": "Trim margins from your pages.",
+      "accept": "application/pdf",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "pdf",
+      "fields": [
+        {
+          "name": "top",
+          "label": "Top (pt)",
+          "type": "number",
+          "defaultValue": 24,
+          "min": 0,
+          "max": 500
+        },
+        {
+          "name": "right",
+          "label": "Right (pt)",
+          "type": "number",
+          "defaultValue": 24,
+          "min": 0,
+          "max": 500
+        },
+        {
+          "name": "bottom",
+          "label": "Bottom (pt)",
+          "type": "number",
+          "defaultValue": 24,
+          "min": 0,
+          "max": 500
+        },
+        {
+          "name": "left",
+          "label": "Left (pt)",
+          "type": "number",
+          "defaultValue": 24,
+          "min": 0,
+          "max": 500
+        },
+        {
+          "name": "pages",
+          "label": "Pages (optional)",
+          "type": "text",
+          "placeholder": "1-3",
+          "help": "Leave blank to crop every page."
+        }
+      ]
+    },
+    {
+      "id": "ocr-image",
+      "slug": "image-to-text",
+      "name": "Image to Text (OCR)",
+      "description": "Read text out of a scanned image or photo.",
+      "accept": "image/jpeg,image/png,image/webp",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "txt",
+      "fields": [
+        {
+          "name": "language",
+          "label": "Language",
+          "type": "select",
+          "defaultValue": "eng",
+          "help": "Language data downloads on first use.",
+          "options": [
+            {
+              "value": "eng",
+              "label": "English"
+            },
+            {
+              "value": "urd",
+              "label": "Urdu"
+            },
+            {
+              "value": "ara",
+              "label": "Arabic"
+            },
+            {
+              "value": "hin",
+              "label": "Hindi"
+            },
+            {
+              "value": "spa",
+              "label": "Spanish"
+            },
+            {
+              "value": "fra",
+              "label": "French"
+            },
+            {
+              "value": "deu",
+              "label": "German"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-pdf",
+      "slug": "repair-pdf",
+      "name": "Repair PDF",
+      "description": "Recover a damaged PDF that no longer opens, and rebuild its structure.",
+      "accept": "application/pdf",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "pdf",
+      "fields": []
+    },
+    {
+      "id": "redact-pdf",
+      "slug": "redact-pdf",
+      "name": "Redact PDF",
+      "description": "Permanently remove words or areas — the hidden text is destroyed, not covered.",
+      "accept": "application/pdf",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "pdf",
+      "fields": [
+        {
+          "name": "mode",
+          "label": "What to remove",
+          "type": "select",
+          "defaultValue": "text",
+          "options": [
+            {
+              "value": "text",
+              "label": "Every occurrence of a word or phrase"
+            },
+            {
+              "value": "areas",
+              "label": "Fixed areas of the page"
+            }
+          ]
+        },
+        {
+          "name": "terms",
+          "showWhen": {
+            "field": "mode",
+            "equals": [
+              "text"
+            ]
+          },
+          "label": "Words or phrases",
+          "type": "text",
+          "placeholder": "account number, J. Smith",
+          "help": "Separate with commas. Matching ignores case."
+        },
+        {
+          "name": "areas",
+          "showWhen": {
+            "field": "mode",
+            "equals": [
+              "areas"
+            ]
+          },
+          "label": "Areas",
+          "type": "text",
+          "placeholder": "1:10,10,50,8; *:0,90,100,10",
+          "help": "page:left,top,width,height as percentages. Use * for every page."
+        },
+        {
+          "name": "padding",
+          "label": "Padding (pt)",
+          "type": "number",
+          "defaultValue": 2,
+          "min": 0,
+          "max": 20,
+          "help": "Extra margin around each box, so nothing peeks out at the edges."
+        }
+      ]
+    },
+    {
+      "id": "pdf-forms",
+      "slug": "fill-pdf-forms",
+      "name": "PDF Forms",
+      "description": "See what a form asks for, fill it in, and lock it so it cannot be changed.",
+      "accept": "application/pdf",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "pdf",
+      "fields": [
+        {
+          "name": "mode",
+          "label": "What to do",
+          "type": "select",
+          "defaultValue": "list",
+          "options": [
+            {
+              "value": "list",
+              "label": "List the fields (start here)"
+            },
+            {
+              "value": "fill",
+              "label": "Fill it in"
+            },
+            {
+              "value": "flatten",
+              "label": "Lock it — make it uneditable"
+            }
+          ]
+        },
+        {
+          "name": "values",
+          "showWhen": {
+            "field": "mode",
+            "equals": [
+              "fill"
+            ]
+          },
+          "label": "Values",
+          "type": "text",
+          "placeholder": "fullName=Ada Lovelace; subscribe=yes",
+          "help": "One name=value per line or separated by semicolons. Run \"list the fields\" first to get the names."
+        },
+        {
+          "name": "flatten",
+          "showWhen": {
+            "field": "mode",
+            "equals": [
+              "fill"
+            ]
+          },
+          "label": "Lock after filling",
+          "type": "select",
+          "defaultValue": "no",
+          "options": [
+            {
+              "value": "no",
+              "label": "Leave it editable"
+            },
+            {
+              "value": "yes",
+              "label": "Lock it"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-pdf",
+      "slug": "edit-pdf",
+      "name": "Edit PDF",
+      "description": "Edit detected PDF text directly, arrange pages, and add text, shapes or images.",
+      "accept": "application/pdf,image/png,image/jpeg",
+      "multiple": true,
+      "minFiles": 1,
+      "maxFiles": 20,
+      "output": "pdf",
+      "fields": [
+        {
+          "name": "instructions",
+          "label": "What to add",
+          "type": "text",
+          "placeholder": "text page=1 x=10 y=12 size=18 color=#e11d48 value=Draft copy",
+          "help": "One per line: text, rect, ellipse, line or image. Positions are percentages of the page, measured from the top-left. Keys: page x y w h x2 y2 size width opacity color fill value."
+        }
+      ]
+    },
+    {
+      "id": "scan-to-pdf",
+      "slug": "scan-to-pdf",
+      "name": "Scan to PDF",
+      "description": "Photograph pages with your camera and bundle them into one PDF.",
+      "accept": "image/jpeg,image/png",
+      "multiple": true,
+      "minFiles": 1,
+      "maxFiles": 40,
+      "output": "pdf",
+      "fields": [
+        {
+          "name": "orientation",
+          "label": "Page orientation",
+          "type": "select",
+          "defaultValue": "portrait",
+          "options": [
+            {
+              "value": "portrait",
+              "label": "Portrait"
+            },
+            {
+              "value": "landscape",
+              "label": "Landscape"
+            }
+          ]
+        },
+        {
+          "name": "pageSize",
+          "label": "Page size",
+          "type": "select",
+          "defaultValue": "a4",
+          "options": [
+            {
+              "value": "a4",
+              "label": "A4",
+              "hint": "297 x 210 mm"
+            },
+            {
+              "value": "letter",
+              "label": "US Letter",
+              "hint": "8.5 x 11 in"
+            },
+            {
+              "value": "fit",
+              "label": "Same as photo",
+              "hint": "Page matches the image"
+            }
+          ]
+        },
+        {
+          "name": "margin",
+          "label": "Margin",
+          "type": "select",
+          "defaultValue": "0",
+          "options": [
+            {
+              "value": "0",
+              "label": "No margin"
+            },
+            {
+              "value": "20",
+              "label": "Small"
+            },
+            {
+              "value": "40",
+              "label": "Big"
+            }
+          ]
+        }
+      ],
+      "capture": true
+    },
+    {
+      "id": "summarize-pdf",
+      "slug": "ai-pdf-summarizer",
+      "name": "AI Summarizer",
+      "description": "Key points and a short brief. Written by Google Gemini when it’s set up on this server.",
+      "accept": "application/pdf",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "txt",
+      "fields": [
+        {
+          "name": "length",
+          "label": "Depth",
+          "type": "select",
+          "defaultValue": "standard",
+          "options": [
+            {
+              "value": "brief",
+              "label": "One paragraph"
+            },
+            {
+              "value": "standard",
+              "label": "Summary + key takeaways"
+            },
+            {
+              "value": "detailed",
+              "label": "Full brief, section by section"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "translate-pdf",
+      "slug": "translate-pdf",
+      "name": "Translate PDF",
+      "description": "Translate a document while keeping its structure. Sends the text to Google Gemini.",
+      "accept": "application/pdf",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "txt",
+      "fields": [
+        {
+          "name": "language",
+          "label": "Translate into",
+          "type": "text",
+          "placeholder": "Urdu",
+          "help": "Any language, written however you like — \"Spanish\", \"Brazilian Portuguese\"."
+        }
+      ]
+    },
+    {
+      "id": "pdf-to-markdown",
+      "slug": "pdf-to-markdown",
+      "name": "PDF to Markdown",
+      "description": "Rebuild headings, lists and tables as clean Markdown. Uses Google Gemini when it’s set up.",
+      "accept": "application/pdf",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "txt",
+      "fields": []
+    },
+    {
+      "id": "sign-pdf",
+      "slug": "sign-pdf",
+      "name": "Sign PDF",
+      "description": "Add a signature — typed, or an image of your own — with an audit stamp.",
+      "accept": "application/pdf,image/png,image/jpeg",
+      "multiple": true,
+      "minFiles": 1,
+      "maxFiles": 2,
+      "output": "pdf",
+      "fields": [
+        {
+          "name": "mode",
+          "label": "Signature",
+          "type": "select",
+          "defaultValue": "type",
+          "options": [
+            {
+              "value": "type",
+              "label": "Type a name"
+            },
+            {
+              "value": "image",
+              "label": "Upload an image of my signature"
+            }
+          ]
+        },
+        {
+          "name": "name",
+          "showWhen": {
+            "field": "mode",
+            "equals": [
+              "type"
+            ]
+          },
+          "label": "Name",
+          "type": "text",
+          "placeholder": "Jordan Ellis",
+          "help": "Rendered in a script-like face."
+        },
+        {
+          "name": "page",
+          "label": "Page",
+          "type": "number",
+          "min": 1,
+          "help": "Leave blank to sign the last page."
+        },
+        {
+          "name": "x",
+          "label": "From left (%)",
+          "type": "number",
+          "defaultValue": 58,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "name": "y",
+          "label": "From bottom (%)",
+          "type": "number",
+          "defaultValue": 12,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "name": "width",
+          "label": "Width (%)",
+          "type": "number",
+          "defaultValue": 28,
+          "min": 5,
+          "max": 80
+        },
+        {
+          "name": "audit",
+          "label": "Audit stamp",
+          "type": "select",
+          "defaultValue": "yes",
+          "help": "Prints the signing time and a fingerprint of the original document.",
+          "options": [
+            {
+              "value": "yes",
+              "label": "Include"
+            },
+            {
+              "value": "no",
+              "label": "Leave it off"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "compare-pdf",
+      "slug": "compare-pdf",
+      "name": "Compare PDF",
+      "description": "See exactly what changed between two versions of a document.",
+      "accept": "application/pdf",
+      "multiple": true,
+      "minFiles": 2,
+      "maxFiles": 2,
+      "output": "pdf",
+      "fields": []
+    },
+    {
+      "id": "pdf-to-pdfa",
+      "slug": "pdf-to-pdfa",
+      "name": "PDF to PDF/A",
+      "description": "Convert to the ISO archiving standard, for documents that must last.",
+      "accept": "application/pdf",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "pdf",
+      "fields": [
+        {
+          "name": "level",
+          "label": "Conformance level",
+          "type": "select",
+          "defaultValue": "2",
+          "options": [
+            {
+              "value": "1",
+              "label": "PDF/A-1 — strictest, widest support"
+            },
+            {
+              "value": "2",
+              "label": "PDF/A-2 — recommended"
+            },
+            {
+              "value": "3",
+              "label": "PDF/A-3 — allows embedded attachments"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pdf-metadata",
+      "slug": "edit-pdf-metadata",
+      "name": "Edit PDF metadata",
+      "description": "Change the title, author, subject and keywords — or strip them all for privacy.",
+      "accept": "application/pdf",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "pdf",
+      "fields": [
+        {
+          "name": "mode",
+          "label": "What to do",
+          "type": "select",
+          "defaultValue": "edit",
+          "options": [
+            {
+              "value": "edit",
+              "label": "Edit the fields below"
+            },
+            {
+              "value": "strip",
+              "label": "Remove all metadata"
+            }
+          ]
+        },
+        {
+          "name": "title",
+          "label": "Title",
+          "type": "text",
+          "help": "Leave a field blank to keep its current value."
+        },
+        {
+          "name": "author",
+          "label": "Author",
+          "type": "text"
+        },
+        {
+          "name": "subject",
+          "label": "Subject",
+          "type": "text"
+        },
+        {
+          "name": "keywords",
+          "label": "Keywords",
+          "type": "text",
+          "placeholder": "invoice, 2026, client"
+        }
+      ]
+    },
+    {
+      "id": "svg-converter",
+      "slug": "svg-converter",
+      "name": "SVG Converter",
+      "description": "Render an SVG as a crisp PNG, JPG or WebP at any size — or as a PDF page.",
+      "accept": "image/svg+xml,.svg",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "image",
+      "fields": [
+        {
+          "name": "format",
+          "label": "Convert to",
+          "type": "select",
+          "defaultValue": "png",
+          "options": [
+            {
+              "value": "png",
+              "label": "PNG"
+            },
+            {
+              "value": "jpeg",
+              "label": "JPG"
+            },
+            {
+              "value": "webp",
+              "label": "WebP"
+            },
+            {
+              "value": "pdf",
+              "label": "PDF",
+              "hint": "The image on a page of its own"
+            }
+          ]
+        },
+        {
+          "name": "width",
+          "label": "Width (px)",
+          "type": "number",
+          "defaultValue": 1024,
+          "min": 16,
+          "max": 8000,
+          "help": "Height follows the drawing’s proportions."
+        },
+        {
+          "name": "background",
+          "label": "Background",
+          "type": "select",
+          "defaultValue": "transparent",
+          "help": "JPG and PDF have no transparency, so they always get white.",
+          "options": [
+            {
+              "value": "transparent",
+              "label": "Transparent"
+            },
+            {
+              "value": "white",
+              "label": "White"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pdf-converter",
+      "slug": "pdf-converter",
+      "name": "PDF Converter",
+      "description": "Convert a PDF to images, Word, PowerPoint, PDF/A, EPUB or plain text.",
+      "accept": "application/pdf",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "file",
+      "fields": [
+        {
+          "name": "format",
+          "label": "Convert to",
+          "type": "select",
+          "defaultValue": "jpg",
+          "options": [
+            {
+              "value": "jpg",
+              "label": "JPG images",
+              "hint": "One per page, zipped",
+              "via": "pdf-to-jpg"
+            },
+            {
+              "value": "png",
+              "label": "PNG images",
+              "hint": "One per page, zipped",
+              "via": "pdf-to-jpg"
+            },
+            {
+              "value": "docx",
+              "label": "Word",
+              "hint": ".docx",
+              "via": "pdf-to-word"
+            },
+            {
+              "value": "pptx",
+              "label": "PowerPoint",
+              "hint": ".pptx",
+              "via": "pdf-to-powerpoint"
+            },
+            {
+              "value": "pdfa",
+              "label": "PDF/A",
+              "hint": "For archiving",
+              "via": "pdf-to-pdfa"
+            },
+            {
+              "value": "epub",
+              "label": "EPUB",
+              "hint": "For e-readers",
+              "via": "pdf-to-epub"
+            },
+            {
+              "value": "txt",
+              "label": "Plain text",
+              "hint": ".txt",
+              "via": "extract-text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "document-converter",
+      "slug": "document-converter",
+      "name": "Document Converter",
+      "description": "Convert Word, OpenDocument, RTF and text files between formats — or to PDF.",
+      "accept": ".doc,.docx,.odt,.rtf,.txt",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "file",
+      "fields": [
+        {
+          "name": "format",
+          "label": "Convert to",
+          "type": "select",
+          "defaultValue": "pdf",
+          "options": [
+            {
+              "value": "pdf",
+              "label": "PDF"
+            },
+            {
+              "value": "docx",
+              "label": "Word",
+              "hint": ".docx"
+            },
+            {
+              "value": "odt",
+              "label": "OpenDocument",
+              "hint": ".odt"
+            },
+            {
+              "value": "rtf",
+              "label": "Rich Text",
+              "hint": ".rtf"
+            },
+            {
+              "value": "txt",
+              "label": "Plain text",
+              "hint": ".txt"
+            },
+            {
+              "value": "epub",
+              "label": "EPUB",
+              "hint": "For e-readers"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ebook-converter",
+      "slug": "ebook-converter",
+      "name": "Ebook Converter",
+      "description": "Convert ebooks between EPUB, PDF, Word and plain text.",
+      "accept": ".epub,.mobi,.azw3,.pdf,application/epub+zip,application/pdf",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "file",
+      "fields": [
+        {
+          "name": "format",
+          "label": "Convert to",
+          "type": "select",
+          "defaultValue": "pdf",
+          "options": [
+            {
+              "value": "epub",
+              "label": "EPUB",
+              "hint": "Most e-readers"
+            },
+            {
+              "value": "pdf",
+              "label": "PDF"
+            },
+            {
+              "value": "docx",
+              "label": "Word",
+              "hint": ".docx"
+            },
+            {
+              "value": "txt",
+              "label": "Plain text",
+              "hint": ".txt"
+            },
+            {
+              "value": "azw3",
+              "label": "Kindle AZW3",
+              "hint": "Modern Kindles",
+              "requires": "Calibre"
+            },
+            {
+              "value": "mobi",
+              "label": "Kindle MOBI",
+              "hint": "Older Kindles",
+              "requires": "Calibre"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "webp-to-png",
+      "slug": "webp-to-png",
+      "name": "WEBP to PNG",
+      "description": "Convert WebP images to PNG, transparency kept. Several at once come back as a ZIP.",
+      "accept": "image/webp,.webp",
+      "multiple": true,
+      "minFiles": 1,
+      "maxFiles": 30,
+      "output": "image",
+      "fields": []
+    },
+    {
+      "id": "webp-to-jpg",
+      "slug": "webp-to-jpg",
+      "name": "WEBP to JPG",
+      "description": "Convert WebP images to JPGs that open anywhere. Several at once come back as a ZIP.",
+      "accept": "image/webp,.webp",
+      "multiple": true,
+      "minFiles": 1,
+      "maxFiles": 30,
+      "output": "image",
+      "fields": [
+        {
+          "name": "quality",
+          "label": "Quality",
+          "type": "number",
+          "defaultValue": 90,
+          "min": 1,
+          "max": 100
+        }
+      ]
+    },
+    {
+      "id": "jfif-to-png",
+      "slug": "jfif-to-png",
+      "name": "JFIF to PNG",
+      "description": "Convert JFIF (JPEG) images to lossless PNG. Several at once come back as a ZIP.",
+      "accept": "image/jpeg,image/pjpeg,.jfif,.jpg,.jpeg",
+      "multiple": true,
+      "minFiles": 1,
+      "maxFiles": 30,
+      "output": "image",
+      "fields": []
+    },
+    {
+      "id": "heic-to-jpg",
+      "slug": "heic-to-jpg",
+      "name": "HEIC to JPG",
+      "description": "Convert iPhone HEIC photos to JPGs that open anywhere. Several at once come back as a ZIP.",
+      "accept": "image/heic,image/heif,.heic,.heif",
+      "multiple": true,
+      "minFiles": 1,
+      "maxFiles": 30,
+      "output": "image",
+      "fields": [
+        {
+          "name": "quality",
+          "label": "Quality",
+          "type": "number",
+          "defaultValue": 90,
+          "min": 1,
+          "max": 100
+        }
+      ]
+    },
+    {
+      "id": "heic-to-png",
+      "slug": "heic-to-png",
+      "name": "HEIC to PNG",
+      "description": "Convert iPhone HEIC photos to lossless PNG. Several at once come back as a ZIP.",
+      "accept": "image/heic,image/heif,.heic,.heif",
+      "multiple": true,
+      "minFiles": 1,
+      "maxFiles": 30,
+      "output": "image",
+      "fields": []
+    },
+    {
+      "id": "heic-to-pdf",
+      "slug": "heic-to-pdf",
+      "name": "HEIC to PDF",
+      "description": "Turn iPhone HEIC photos into a single PDF, in the order you choose.",
+      "accept": "image/heic,image/heif,.heic,.heif",
+      "multiple": true,
+      "minFiles": 1,
+      "maxFiles": 50,
+      "output": "pdf",
+      "fields": [
+        {
+          "name": "orientation",
+          "label": "Page orientation",
+          "type": "select",
+          "defaultValue": "portrait",
+          "options": [
+            {
+              "value": "portrait",
+              "label": "Portrait"
+            },
+            {
+              "value": "landscape",
+              "label": "Landscape"
+            }
+          ]
+        },
+        {
+          "name": "pageSize",
+          "label": "Page size",
+          "type": "select",
+          "defaultValue": "a4",
+          "options": [
+            {
+              "value": "a4",
+              "label": "A4",
+              "hint": "297 x 210 mm"
+            },
+            {
+              "value": "letter",
+              "label": "US Letter",
+              "hint": "8.5 x 11 in"
+            },
+            {
+              "value": "fit",
+              "label": "Same as photo",
+              "hint": "Page matches the image"
+            }
+          ]
+        },
+        {
+          "name": "margin",
+          "label": "Margin",
+          "type": "select",
+          "defaultValue": "0",
+          "options": [
+            {
+              "value": "0",
+              "label": "No margin"
+            },
+            {
+              "value": "20",
+              "label": "Small"
+            },
+            {
+              "value": "40",
+              "label": "Big"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "png-to-svg",
+      "slug": "png-to-svg",
+      "name": "PNG to SVG",
+      "description": "Trace a PNG logo or drawing into a scalable SVG.",
+      "accept": "image/png,.png",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "image",
+      "fields": [
+        {
+          "name": "threshold",
+          "label": "Threshold",
+          "type": "number",
+          "defaultValue": -1,
+          "min": -1,
+          "max": 255,
+          "help": "-1 picks automatically. Best on logos and line art, not photos."
+        },
+        {
+          "name": "color",
+          "label": "Trace colour",
+          "type": "text",
+          "defaultValue": "#171717"
+        },
+        {
+          "name": "background",
+          "label": "Background",
+          "type": "text",
+          "defaultValue": "transparent"
+        }
+      ]
+    },
+    {
+      "id": "docx-to-pdf",
+      "slug": "docx-to-pdf",
+      "name": "DOCX to PDF",
+      "description": "Convert a .docx Word file to PDF.",
+      "accept": ".docx",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "pdf",
+      "fields": []
+    },
+    {
+      "id": "pdf-to-epub",
+      "slug": "pdf-to-epub",
+      "name": "PDF to EPUB",
+      "description": "Turn a PDF into an EPUB ebook that reflows on any e-reader.",
+      "accept": "application/pdf",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "file",
+      "fields": []
+    },
+    {
+      "id": "epub-to-pdf",
+      "slug": "epub-to-pdf",
+      "name": "EPUB to PDF",
+      "description": "Convert an EPUB ebook into a PDF you can print or share.",
+      "accept": "application/epub+zip,.epub",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "pdf",
+      "fields": []
+    },
+    {
+      "id": "compress-image",
+      "slug": "compress-image",
+      "name": "Compress Image",
+      "description": "Shrink JPG, PNG and WebP photos while they still look the same. Several at once come back as a ZIP.",
+      "accept": "image/jpeg,image/png,image/webp,.jfif",
+      "multiple": true,
+      "minFiles": 1,
+      "maxFiles": 30,
+      "output": "image",
+      "fields": [
+        {
+          "name": "level",
+          "label": "Compression",
+          "type": "select",
+          "defaultValue": "balanced",
+          "options": [
+            {
+              "value": "strong",
+              "label": "Smallest"
+            },
+            {
+              "value": "balanced",
+              "label": "Balanced"
+            },
+            {
+              "value": "light",
+              "label": "Best quality"
+            }
+          ]
+        },
+        {
+          "name": "format",
+          "label": "Save as",
+          "type": "select",
+          "defaultValue": "keep",
+          "options": [
+            {
+              "value": "keep",
+              "label": "Same format"
+            },
+            {
+              "value": "jpeg",
+              "label": "JPG"
+            },
+            {
+              "value": "webp",
+              "label": "WebP"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resize-image",
+      "slug": "resize-image",
+      "name": "Resize Image",
+      "description": "Change the size of photos by percentage or to exact pixels. Several at once come back as a ZIP.",
+      "accept": "image/jpeg,image/png,image/webp,image/gif,image/tiff,image/heic,image/heif,.jfif,.heic,.heif",
+      "multiple": true,
+      "minFiles": 1,
+      "maxFiles": 30,
+      "output": "image",
+      "fields": [
+        {
+          "name": "mode",
+          "label": "Resize by",
+          "type": "select",
+          "defaultValue": "percent",
+          "options": [
+            {
+              "value": "percent",
+              "label": "Percentage"
+            },
+            {
+              "value": "pixels",
+              "label": "Exact size"
+            }
+          ]
+        },
+        {
+          "name": "percent",
+          "label": "Scale (%)",
+          "type": "number",
+          "defaultValue": 50,
+          "min": 1,
+          "max": 400,
+          "showWhen": {
+            "field": "mode",
+            "equals": [
+              "percent"
+            ]
+          }
+        },
+        {
+          "name": "width",
+          "label": "Width (px)",
+          "type": "number",
+          "defaultValue": 1280,
+          "min": 0,
+          "max": 10000,
+          "help": "0 keeps the aspect ratio from the height.",
+          "showWhen": {
+            "field": "mode",
+            "equals": [
+              "pixels"
+            ]
+          }
+        },
+        {
+          "name": "height",
+          "label": "Height (px)",
+          "type": "number",
+          "defaultValue": 0,
+          "min": 0,
+          "max": 10000,
+          "help": "0 keeps the aspect ratio from the width.",
+          "showWhen": {
+            "field": "mode",
+            "equals": [
+              "pixels"
+            ]
+          }
+        },
+        {
+          "name": "fit",
+          "label": "Fit",
+          "type": "select",
+          "defaultValue": "inside",
+          "options": [
+            {
+              "value": "inside",
+              "label": "Fit inside"
+            },
+            {
+              "value": "cover",
+              "label": "Fill & crop"
+            },
+            {
+              "value": "fill",
+              "label": "Stretch"
+            }
+          ],
+          "showWhen": {
+            "field": "mode",
+            "equals": [
+              "pixels"
+            ]
+          }
+        },
+        {
+          "name": "format",
+          "label": "Save as",
+          "type": "select",
+          "defaultValue": "keep",
+          "options": [
+            {
+              "value": "keep",
+              "label": "Same"
+            },
+            {
+              "value": "jpeg",
+              "label": "JPG"
+            },
+            {
+              "value": "png",
+              "label": "PNG"
+            },
+            {
+              "value": "webp",
+              "label": "WebP"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "video-converter",
+      "slug": "video-converter",
+      "name": "Video Converter",
+      "description": "Convert videos to MP4, WebM, MOV or MKV, and make them smaller if you like.",
+      "accept": "video/*,.mkv,.mov,.avi,.wmv,.flv,.m4v,.3gp,.ts,.mts,.webm",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "file",
+      "fields": [
+        {
+          "name": "format",
+          "label": "Convert to",
+          "type": "select",
+          "defaultValue": "mp4",
+          "options": [
+            {
+              "value": "mp4",
+              "label": "MP4"
+            },
+            {
+              "value": "webm",
+              "label": "WebM"
+            },
+            {
+              "value": "mov",
+              "label": "MOV"
+            },
+            {
+              "value": "mkv",
+              "label": "MKV"
+            }
+          ]
+        },
+        {
+          "name": "quality",
+          "label": "Quality",
+          "type": "select",
+          "defaultValue": "balanced",
+          "options": [
+            {
+              "value": "high",
+              "label": "High"
+            },
+            {
+              "value": "balanced",
+              "label": "Balanced"
+            },
+            {
+              "value": "small",
+              "label": "Small file"
+            }
+          ],
+          "help": "Small file also scales anything above 720p down to 720p."
+        }
+      ]
+    },
+    {
+      "id": "audio-converter",
+      "slug": "audio-converter",
+      "name": "Audio Converter",
+      "description": "Convert audio to MP3, M4A (AAC), WAV, OGG or FLAC. Several at once come back as a ZIP.",
+      "accept": "audio/*,.mp3,.m4a,.wav,.flac,.ogg,.opus,.wma,.aac,.amr",
+      "multiple": true,
+      "minFiles": 1,
+      "maxFiles": 20,
+      "output": "file",
+      "fields": [
+        {
+          "name": "format",
+          "label": "Convert to",
+          "type": "select",
+          "defaultValue": "mp3",
+          "options": [
+            {
+              "value": "mp3",
+              "label": "MP3"
+            },
+            {
+              "value": "m4a",
+              "label": "M4A"
+            },
+            {
+              "value": "wav",
+              "label": "WAV"
+            },
+            {
+              "value": "ogg",
+              "label": "OGG"
+            },
+            {
+              "value": "flac",
+              "label": "FLAC"
+            }
+          ]
+        },
+        {
+          "name": "bitrate",
+          "label": "Bitrate",
+          "type": "select",
+          "defaultValue": "192",
+          "options": [
+            {
+              "value": "128",
+              "label": "128k"
+            },
+            {
+              "value": "192",
+              "label": "192k"
+            },
+            {
+              "value": "256",
+              "label": "256k"
+            },
+            {
+              "value": "320",
+              "label": "320k"
+            }
+          ],
+          "showWhen": {
+            "field": "format",
+            "equals": [
+              "mp3",
+              "m4a",
+              "ogg"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "extract-audio",
+      "slug": "extract-audio-from-video",
+      "name": "Extract Audio",
+      "description": "Pull the soundtrack out of a video as MP3, M4A, WAV or FLAC.",
+      "accept": "video/*,.mkv,.mov,.avi,.wmv,.flv,.m4v,.3gp,.ts,.mts,.webm",
+      "multiple": true,
+      "minFiles": 1,
+      "maxFiles": 10,
+      "output": "file",
+      "fields": [
+        {
+          "name": "format",
+          "label": "Audio format",
+          "type": "select",
+          "defaultValue": "mp3",
+          "options": [
+            {
+              "value": "mp3",
+              "label": "MP3"
+            },
+            {
+              "value": "m4a",
+              "label": "M4A"
+            },
+            {
+              "value": "wav",
+              "label": "WAV"
+            },
+            {
+              "value": "flac",
+              "label": "FLAC"
+            }
+          ]
+        },
+        {
+          "name": "bitrate",
+          "label": "Bitrate",
+          "type": "select",
+          "defaultValue": "192",
+          "options": [
+            {
+              "value": "128",
+              "label": "128k"
+            },
+            {
+              "value": "192",
+              "label": "192k"
+            },
+            {
+              "value": "256",
+              "label": "256k"
+            },
+            {
+              "value": "320",
+              "label": "320k"
+            }
+          ],
+          "showWhen": {
+            "field": "format",
+            "equals": [
+              "mp3",
+              "m4a"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "trim-media",
+      "slug": "trim-video",
+      "name": "Trim Audio & Video",
+      "description": "Cut the start and end off a video or audio file.",
+      "accept": "video/*,audio/*,.mkv,.mov,.avi,.wmv,.flv,.m4v,.3gp,.ts,.mts,.webm,.mp3,.m4a,.wav,.flac,.ogg,.opus,.aac",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "file",
+      "fields": [
+        {
+          "name": "start",
+          "label": "Start",
+          "type": "text",
+          "defaultValue": "0:00",
+          "placeholder": "0:00",
+          "help": "Minutes:seconds, e.g. 1:23 or 1:23.5 (or hours:minutes:seconds)."
+        },
+        {
+          "name": "end",
+          "label": "End",
+          "type": "text",
+          "placeholder": "e.g. 2:30",
+          "help": "Leave empty to keep everything to the end."
+        },
+        {
+          "name": "precision",
+          "label": "Cut",
+          "type": "select",
+          "defaultValue": "exact",
+          "options": [
+            {
+              "value": "exact",
+              "label": "Exact"
+            },
+            {
+              "value": "fast",
+              "label": "Fast"
+            }
+          ],
+          "help": "Fast copies without re-encoding, so cuts snap to the nearest keyframe."
+        }
+      ]
+    },
+    {
+      "id": "compress-video",
+      "slug": "compress-video",
+      "name": "Compress Video",
+      "description": "Make videos much smaller to share or store, keeping them watchable. Saves an MP4.",
+      "accept": "video/*,.mkv,.mov,.avi,.wmv,.flv,.m4v,.3gp,.ts,.mts,.webm",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "file",
+      "fields": [
+        {
+          "name": "level",
+          "label": "Compression",
+          "type": "select",
+          "defaultValue": "balanced",
+          "options": [
+            {
+              "value": "strong",
+              "label": "Smallest"
+            },
+            {
+              "value": "balanced",
+              "label": "Balanced"
+            },
+            {
+              "value": "light",
+              "label": "Best quality"
+            }
+          ],
+          "help": "Smallest also scales the picture down to 720p; Balanced to 1080p."
+        }
+      ]
+    },
+    {
+      "id": "video-to-gif",
+      "slug": "video-to-gif",
+      "name": "Video to GIF",
+      "description": "Turn a short part of a video into an animated GIF.",
+      "accept": "video/*,.mkv,.mov,.avi,.wmv,.flv,.m4v,.3gp,.ts,.mts,.webm",
+      "multiple": false,
+      "minFiles": 1,
+      "maxFiles": 1,
+      "output": "image",
+      "fields": [
+        {
+          "name": "start",
+          "label": "Start",
+          "type": "text",
+          "defaultValue": "0:00",
+          "placeholder": "0:00",
+          "help": "Minutes:seconds, e.g. 0:12"
+        },
+        {
+          "name": "duration",
+          "label": "Length (seconds)",
+          "type": "number",
+          "defaultValue": 5,
+          "min": 0.5,
+          "max": 30,
+          "step": 0.5
+        },
+        {
+          "name": "width",
+          "label": "Width (px)",
+          "type": "number",
+          "defaultValue": 480,
+          "min": 120,
+          "max": 1280
+        },
+        {
+          "name": "fps",
+          "label": "Frames per second",
+          "type": "number",
+          "defaultValue": 12,
+          "min": 5,
+          "max": 25
+        }
+      ]
+    }
+  ]
+}
