@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
-import { Check, CreditCard, Landmark, Lock, Minus, Plus, ShieldCheck, Wallet } from 'lucide-react-native';
+import { Check, CreditCard, Lock, Minus, Plus, ShieldCheck } from 'lucide-react-native';
+import { SvgXml } from 'react-native-svg';
+import MARKS from '../../../assets/pay/marks.json';
 import { CAN_LINK_TO_PRICING } from '@/config';
 import { useLicence } from '@/licence/LicenceContext';
 import { account, METHOD_INFO, methodsOf, money, payInApp, type PaymentMethod, type PlanId, type PlansInfo } from '@/account/api';
@@ -12,6 +14,8 @@ import { FieldError } from '@/account/api';
 import { AnimatedLogo } from '@/brand/Logo';
 import { Button, Card, DoneCheck, Gradient, Notice, PressScale, Reveal, Screen, T } from '@/ui';
 import { cardShadow, radius, space, useColors } from '@/theme';
+
+const MYFATOORAH = require('../../../assets/pay/myfatoorah.png');
 
 type Mode = 'buy' | 'change' | 'renew';
 type Step = 'plan' | 'billing' | 'paying' | 'done';
@@ -242,9 +246,51 @@ export default function PlansScreen() {
   );
 }
 
-const METHOD_ICON = { card: CreditCard, paypal: Wallet, paypal_card: CreditCard, myfatoorah: Landmark } as const;
+type MarkId = keyof typeof MARKS;
+const MarkBadge = ({ id }: { id: MarkId }) => <SvgXml xml={MARKS[id]} width={38} height={24} />;
+const TextMark = ({ label }: { label: string }) => {
+  const c = useColors();
+  return (
+    <View style={{ height: 24, paddingHorizontal: 6, borderRadius: 4, borderWidth: 1, borderColor: c.border, backgroundColor: '#fff', justifyContent: 'center' }}>
+      <T size={10} weight="800" color="#171717">{label}</T>
+    </View>
+  );
+};
 
-/** Card / PayPal / card via PayPal / MyFatoorah: shown when the server offers more than one. */
+/** What each tile shows: the provider's logo line, a title, and the cards it takes. */
+const TILE: Record<PaymentMethod, { title: string; hint: string; marks: MarkId[]; extra?: string[] }> = {
+  card: { title: 'Credit or debit card', hint: 'Visa or Mastercard, on Network International’s secure page.', marks: [] },
+  paypal: { title: 'PayPal account', hint: 'Log in to PayPal and pay from your balance, bank or saved card.', marks: [] },
+  paypal_card: { title: 'Card via PayPal', hint: 'Type your card into PayPal’s secure form. No PayPal account needed.', marks: ['visa', 'mastercard', 'amex', 'discover'] },
+  myfatoorah: { title: 'KNET, mada & Apple Pay', hint: 'Or Visa / Mastercard, on MyFatoorah’s secure page.', marks: ['applepay', 'visa', 'mastercard'], extra: ['KNET', 'mada'] },
+};
+
+function MethodLogo({ method }: { method: PaymentMethod }) {
+  const c = useColors();
+  if (method === 'myfatoorah') return <Image source={MYFATOORAH} style={{ height: 20, width: 139 }} resizeMode="contain" accessibilityLabel="MyFatoorah" />;
+  if (method === 'card')
+    return (
+      <View style={{ flexDirection: 'row', gap: 6 }}>
+        <MarkBadge id="visa" />
+        <MarkBadge id="mastercard" />
+      </View>
+    );
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+      <MarkBadge id="paypal" />
+      <T size={18} weight="800" style={{ fontStyle: 'italic' }} color="#003087">
+        Pay<T size={18} weight="800" style={{ fontStyle: 'italic' }} color="#009CDE">Pal</T>
+      </T>
+      {method === 'paypal_card' ? (
+        <View style={{ backgroundColor: c.cardMuted, borderRadius: 99, paddingHorizontal: 8, paddingVertical: 2 }}>
+          <T size={10} weight="800" color={c.textMuted}>GUEST</T>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** Card / PayPal / card via PayPal / MyFatoorah, with their logos: shown when the server offers more than one. */
 function MethodPicker({ methods, value, onChange }: { methods: PaymentMethod[]; value: PaymentMethod; onChange: (m: PaymentMethod) => void }) {
   const c = useColors();
   if (methods.length < 2) return null;
@@ -253,26 +299,28 @@ function MethodPicker({ methods, value, onChange }: { methods: PaymentMethod[]; 
       <T weight="800" size={15}>How to pay</T>
       {methods.map((m) => {
         const on = m === value;
-        const Icon = METHOD_ICON[m];
+        const t = TILE[m];
         return (
           <PressScale
             key={m}
             onPress={() => onChange(m)}
-            label={METHOD_INFO[m].label}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.lg, borderWidth: 2, borderColor: on ? c.brand : c.border, backgroundColor: c.card }}
+            label={t.title}
+            style={{ gap: 6, padding: space.md, borderRadius: radius.lg, borderWidth: on ? 2 : 1, borderColor: on ? c.text : c.border, backgroundColor: '#fff' }}
           >
-            {on ? (
-              <Gradient radius={12} style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}><Icon size={20} color="#fff" /></Gradient>
-            ) : (
-              <View style={{ width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cardMuted }}><Icon size={20} color={c.textMuted} /></View>
-            )}
-            <View style={{ flex: 1 }}>
-              <T weight="800">{METHOD_INFO[m].label}</T>
-              <T size={12.5} muted>{METHOD_INFO[m].hint}</T>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 24 }}>
+              <MethodLogo method={m} />
+              <View style={{ width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: on ? '#171717' : c.border, backgroundColor: on ? '#171717' : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+                {on ? <Check size={12} color="#fff" strokeWidth={3.5} /> : null}
+              </View>
             </View>
-            <View style={{ width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: on ? c.brand : c.border, alignItems: 'center', justifyContent: 'center' }}>
-              {on ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c.brand }} /> : null}
-            </View>
+            <T weight="800" color="#171717">{t.title}</T>
+            <T size={12.5} color="#6b7280">{t.hint}</T>
+            {t.marks.length || t.extra ? (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 2 }}>
+                {t.marks.map((x) => <MarkBadge key={x} id={x} />)}
+                {t.extra?.map((x) => <TextMark key={x} label={x} />)}
+              </View>
+            ) : null}
           </PressScale>
         );
       })}

@@ -72,6 +72,7 @@ export function T({
   style,
   selectable,
   lines,
+  ellipsize,
 }: {
   children: ReactNode;
   size?: number;
@@ -82,12 +83,15 @@ export function T({
   style?: StyleProp<TextStyle>;
   selectable?: boolean;
   lines?: number;
+  /** Where a cut-off line shows "…" (middle keeps both ends of an email address). */
+  ellipsize?: 'head' | 'middle' | 'tail';
 }) {
   const c = useColors();
   return (
     <Text
       selectable={selectable}
       numberOfLines={lines}
+      ellipsizeMode={ellipsize}
       style={[{ fontFamily: FONT[weight], fontSize: size, color: color ?? (muted ? c.textMuted : c.text), lineHeight: Math.round(size * 1.45), textAlign: center ? 'center' : 'left', letterSpacing: size >= 22 ? -0.4 : 0 }, style]}
     >
       {children}

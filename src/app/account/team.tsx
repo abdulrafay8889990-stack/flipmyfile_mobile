@@ -16,7 +16,7 @@ function AgentCard({ agent, isOwner, onAction }: { agent: Agent; isOwner: boolea
         <Avatar name={agent.name} size={42} />
         <View style={{ flex: 1 }}>
           <T weight="700" lines={1}>{agent.name}{isOwner ? ' (you)' : ''}</T>
-          <T size={12.5} muted lines={1}>{agent.email}</T>
+          <T size={12.5} muted lines={1} ellipsize="middle">{agent.email}</T>
         </View>
         <PressScale onPress={() => onAction(agent)} label={`Actions for ${agent.name}`} style={{ padding: 6 }}>
           <MoreHorizontal size={22} color={c.textMuted} />

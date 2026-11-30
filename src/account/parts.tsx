@@ -14,7 +14,10 @@ export function Row({ icon: Icon, title, subtitle, onPress, right, danger }: { i
       </View>
       <View style={{ flex: 1 }}>
         <T weight="700" size={15} color={danger ? c.danger : undefined}>{title}</T>
-        {subtitle ? <T size={12.5} muted lines={2}>{subtitle}</T> : null}
+        {subtitle ? (
+          // An email address stays on one line, shortened in the middle; other text wraps to two.
+          /^\S+@\S+$/.test(subtitle) ? <T size={12.5} muted lines={1} ellipsize="middle">{subtitle}</T> : <T size={12.5} muted lines={2}>{subtitle}</T>
+        ) : null}
       </View>
       {right ?? (onPress ? <ChevronRight size={18} color={c.textMuted} /> : null)}
     </View>

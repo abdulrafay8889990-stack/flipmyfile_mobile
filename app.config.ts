@@ -8,7 +8,7 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
  * FMF_API_URL / FMF_SITE_URL point a development build at a local server.
  */
 const channel = process.env.APP_CHANNEL === 'web' ? 'web' : 'store';
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 const BRAND = '#EF3E36';
 const NIGHT = '#120D10';
 const LOCAL_API = (process.env.FMF_API_URL ?? '').startsWith('http://');
@@ -34,7 +34,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   android: {
     ...config.android,
     package: 'space.flipmyfile.app',
-    versionCode: 2,
+    versionCode: 3,
     adaptiveIcon: {
       backgroundColor: BRAND,
       foregroundImage: './assets/images/android-icon-foreground.png',
@@ -56,7 +56,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
     blockedPermissions: ['android.permission.RECORD_AUDIO', 'android.permission.ACCESS_FINE_LOCATION', 'android.permission.ACCESS_COARSE_LOCATION'],
   },
-  web: { output: 'static', favicon: './assets/images/favicon.png' },
+  web: { output: 'single', favicon: './assets/images/favicon.png' },
   plugins: [
     'expo-router',
     // Static mark on the night background; src/brand/Splash.tsx takes over at the same spot and animates it.
