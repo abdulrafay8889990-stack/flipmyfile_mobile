@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -16,7 +16,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Circle, Defs, LinearGradient as SvgGradient, Path, Stop } from 'react-native-svg';
-import { AlertTriangle, Clock3, Lock, ShieldCheck, Wifi, type LucideIcon } from 'lucide-react-native';
+import { AlertTriangle, Clock3, Eye, EyeOff, Lock, ShieldCheck, Wifi, type LucideIcon } from 'lucide-react-native';
 import { CAN_LINK_TO_PRICING } from './config';
 import { useLicence } from './licence/LicenceContext';
 import type { LockReason, Status } from './licence/state';
@@ -334,12 +334,17 @@ export function LockedPanel({ status }: { status: Extract<Status, { kind: 'locke
 
 // ── Options form (generated from the website's field definitions) ─────────
 
-export function Field({ label, children, help }: { label: string; children: ReactNode; help?: string }) {
+export function Field({ label, children, help, error }: { label: string; children: ReactNode; help?: string; error?: string }) {
+  const c = useColors();
   return (
     <View style={{ gap: space.sm }}>
       <T weight="700" size={14}>{label}</T>
       {children}
-      {help ? <T size={12.5} muted>{help}</T> : null}
+      {error ? (
+        <T size={12.5} color={c.danger}>{error}</T>
+      ) : help ? (
+        <T size={12.5} muted>{help}</T>
+      ) : null}
     </View>
   );
 }
@@ -353,6 +358,27 @@ export function Input(props: React.ComponentProps<typeof TextInput>) {
       {...props}
       style={[{ minHeight: props.multiline ? 104 : 50, borderRadius: radius.md, borderWidth: 1, borderColor: c.border, backgroundColor: c.cardMuted, color: c.text, paddingHorizontal: space.md, paddingVertical: props.multiline ? space.md : 0, fontSize: 16, fontFamily: FONT['500'], textAlignVertical: props.multiline ? 'top' : 'center' }, props.style]}
     />
+  );
+}
+
+/** A password field with a show/hide (eye) toggle. */
+export function PasswordInput(props: Omit<React.ComponentProps<typeof TextInput>, 'secureTextEntry'>) {
+  const c = useColors();
+  const [visible, setVisible] = useState(false);
+  return (
+    <View style={{ justifyContent: 'center' }}>
+      <Input autoCorrect={false} {...props} secureTextEntry={!visible} style={[{ paddingRight: 52 }, props.style]} />
+      <Pressable
+        onPress={() => setVisible((v) => !v)}
+        hitSlop={8}
+        accessibilityRole="button"
+        accessibilityLabel={visible ? 'Hide password' : 'Show password'}
+        accessibilityState={{ selected: visible }}
+        style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 50, alignItems: 'center', justifyContent: 'center' }}
+      >
+        {visible ? <EyeOff size={20} color={c.textMuted} /> : <Eye size={20} color={c.textMuted} />}
+      </Pressable>
+    </View>
   );
 }
 

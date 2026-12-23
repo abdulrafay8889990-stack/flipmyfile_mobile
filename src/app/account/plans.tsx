@@ -1,3 +1,4 @@
+import { devicesLabel } from '@/account/plural';
 import { useEffect, useState } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
@@ -41,6 +42,7 @@ export default function PlansScreen() {
   const [error, setError] = useState('');
   const [doneText, setDoneText] = useState('');
   const [method, setMethod] = useState<PaymentMethod>('card');
+  const [needsVerify, setNeedsVerify] = useState(false);
 
   useEffect(() => {
     void account.plans().then((p) => {
@@ -128,6 +130,7 @@ export default function PlansScreen() {
     } catch (err) {
       if (err instanceof FieldError) setFieldErrors(err.fields);
       if (err instanceof Error && 'code' in err && (err as { code: string }).code === 'billing_required') setStep('billing');
+      setNeedsVerify(err instanceof Error && 'code' in err && (err as { code: string }).code === 'email_unverified');
       setError(errorText(err));
     } finally {
       setBusy(false);
@@ -179,7 +182,7 @@ export default function PlansScreen() {
                   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                     <View>
                       <T size={20} weight="800">{p.name}</T>
-                      <T size={13} muted>{p.seats ? `${p.seats} devices` : `${seats} devices`}</T>
+                      <T size={13} muted>{p.seats ? `${devicesLabel(p.seats)}` : `${devicesLabel(seats)}`}</T>
                     </View>
                     <View style={{ alignItems: 'flex-end' }}>
                       <T size={24} weight="800" color={c.brandDeep}>{money(p.priceCents ?? seats * (info?.custom.perSeatCents ?? 350))}</T>
@@ -216,7 +219,7 @@ export default function PlansScreen() {
           <Card>
             {mode !== 'renew' ? (
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <T weight="800" size={17}>{info?.plans.find((p) => p.id === plan)?.name} · {plan === 'CUSTOM' ? seats : info?.plans.find((p) => p.id === plan)?.seats} devices</T>
+                <T weight="800" size={17}>{info?.plans.find((p) => p.id === plan)?.name} · {devicesLabel(plan === 'CUSTOM' ? seats : info?.plans.find((p) => p.id === plan)?.seats)}</T>
                 <T weight="800" size={17} color={c.brandDeep}>{money(priceOf(plan))}</T>
               </View>
             ) : null}
@@ -232,6 +235,7 @@ export default function PlansScreen() {
       )}
 
       {error ? <Notice tone="danger">{error}</Notice> : null}
+      {needsVerify ? <Button title="Verify my email" icon={ShieldCheck} variant="secondary" onPress={() => router.push('/account/verify?sent=0')} /> : null}
       {info && !info.paymentsEnabled ? <Notice tone="warning">Payments are being set up. Please try again later.</Notice> : null}
 
       <Button

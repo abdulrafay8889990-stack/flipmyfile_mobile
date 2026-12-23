@@ -13,7 +13,17 @@ export interface Customer {
   id: number;
   name: string;
   email: string;
+  /** Proven by the emailed 6-digit code (or an emailed link). Older servers leave it out. */
+  emailVerified?: boolean;
   createdAt: string;
+}
+
+/** Whether the account still has to enter the emailed code. */
+export interface Verification {
+  required: boolean;
+  resendSeconds: number;
+  codeMinutes: number;
+  codeSent?: boolean;
 }
 
 export interface Subscription {
@@ -66,6 +76,7 @@ export interface Me {
   payments: Payment[];
   paymentsEnabled: boolean;
   emailEnabled: boolean;
+  verification?: Verification;
 }
 
 export interface Plan {
@@ -113,6 +124,7 @@ export interface BillingAddress {
 export interface Session {
   token: string;
   customer: Customer;
+  verification?: Verification;
 }
 
 interface Envelope<T> {
@@ -154,12 +166,15 @@ async function request<T>(method: string, path: string, body?: unknown, token?: 
 export const account = {
   signup: (name: string, email: string, password: string) => request<Session>('POST', '/account/signup', { name, email, password }),
   login: (email: string, password: string) => request<Session>('POST', '/account/login', { email, password }),
-  forgot: (email: string) => request<{ sent: boolean; emailConfigured: boolean }>('POST', '/account/password/forgot', { email }),
+  forgot: (email: string) => request<{ sent: boolean; emailConfigured: boolean; codeMinutes?: number; resendSeconds?: number }>('POST', '/account/password/forgot', { email }),
   reset: (resetToken: string, password: string) => request<Session>('POST', '/account/password/reset', { token: resetToken, password }),
+  resetWithCode: (email: string, code: string, password: string) => request<Session>('POST', '/account/password/reset', { email, code, password }),
 
   me: (token: string) => request<Me>('GET', '/account/me', undefined, token),
+  sendCode: (token: string) => request<Verification & { sentTo: string }>('POST', '/account/email/code', {}, token),
+  verifyEmail: (token: string, code: string) => request<{ customer: Customer; verification: Verification }>('POST', '/account/email/verify', { code }, token),
   update: (token: string, patch: { name?: string; email?: string; currentPassword?: string; newPassword?: string }) =>
-    request<{ customer: Customer; token?: string }>('PATCH', '/account/me', patch, token),
+    request<{ customer: Customer; token?: string; verification?: Verification }>('PATCH', '/account/me', patch, token),
   logoutAll: (token: string) => request<{ signedOut: boolean }>('POST', '/account/logout-all', {}, token),
   remove: (token: string, password: string) => request<{ deleted: boolean }>('DELETE', '/account/me', { password }, token),
 
@@ -178,6 +193,7 @@ export const account = {
   freePc: (token: string, id: number) => request<Agent>('POST', `/agents/${id}/free-pc`, {}, token),
   reissue: (token: string, id: number) => request<{ agent: Agent; emailed: boolean }>('POST', `/agents/${id}/reissue`, {}, token),
   resend: (token: string, id: number) => request<{ emailed: boolean }>('POST', `/agents/${id}/resend`, {}, token),
+  emailReceipt: (token: string, id: number) => request<{ to: string }>('POST', `/billing/receipt/${id}/email`, {}, token),
   removeAgent: (token: string, id: number) => request<{ deleted: boolean }>('DELETE', `/agents/${id}`, undefined, token),
 };
 

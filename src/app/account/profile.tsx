@@ -3,11 +3,12 @@ import { Alert, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-n
 import { router, Stack } from 'expo-router';
 import { KeyRound, Save, Trash2 } from 'lucide-react-native';
 import { useLicence } from '@/licence/LicenceContext';
+import { PASSWORD_HINT, strongPassword } from '@/account/password';
 import { account } from '@/account/api';
 import { errorText } from '@/account/AuthForm';
 import { useMe } from '@/account/useAccount';
 import { Avatar } from '@/account/parts';
-import { Button, Card, Field, Input, Notice, Reveal, T } from '@/ui';
+import { Button, Card, Field, Input, Notice, PasswordInput, Reveal, T } from '@/ui';
 import { space, useColors } from '@/theme';
 
 export default function ProfileScreen() {
@@ -95,19 +96,19 @@ export default function ProfileScreen() {
           <Card>
             <T size={17} weight="800">Change password</T>
             <Field label="Current password">
-              <Input value={current} onChangeText={setCurrent} secureTextEntry autoComplete="password" />
+              <PasswordInput value={current} onChangeText={setCurrent} autoComplete="password" />
             </Field>
-            <Field label="New password" help="At least 8 characters. Other devices are signed out.">
-              <Input value={next} onChangeText={setNext} secureTextEntry autoComplete="new-password" />
+            <Field label="New password" help={`${PASSWORD_HINT} Other devices are signed out.`}>
+              <PasswordInput value={next} onChangeText={setNext} autoComplete="new-password" />
             </Field>
-            <Button title="Change password" icon={KeyRound} variant="secondary" busy={busy === 'password'} disabled={!current || next.length < 8} onPress={() => void save('password')} />
+            <Button title="Change password" icon={KeyRound} variant="secondary" busy={busy === 'password'} disabled={!current || !strongPassword(next)} onPress={() => void save('password')} />
           </Card>
         </Reveal>
         <Reveal index={3}>
           <Card>
             <T size={17} weight="800" color={c.danger}>Delete account</T>
             <T muted size={13.5}>Stops renewal, turns off every device key and removes your personal details. Enter your password to confirm.</T>
-            <Input value={deletePassword} onChangeText={setDeletePassword} secureTextEntry placeholder="Password" />
+            <PasswordInput value={deletePassword} onChangeText={setDeletePassword} placeholder="Password" />
             <Button title="Delete my account" icon={Trash2} variant="danger" busy={busy === 'delete'} disabled={!deletePassword} onPress={remove} />
           </Card>
         </Reveal>

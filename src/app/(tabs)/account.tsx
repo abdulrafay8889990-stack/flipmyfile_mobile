@@ -1,7 +1,8 @@
+import { devicesLabel } from '@/account/plural';
 import { useState } from 'react';
-import { RefreshControl, ScrollView, View } from 'react-native';
-import { router } from 'expo-router';
-import { BadgeCheck, Clock3, CreditCard, LogIn, LogOut, MonitorSmartphone, Receipt, RefreshCw, ShieldCheck, Sparkles, UserPlus, Users } from 'lucide-react-native';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { router, Tabs } from 'expo-router';
+import { BadgeCheck, Clock3, CreditCard, LogIn, LogOut, MailCheck, MonitorSmartphone, Receipt, RefreshCw, ShieldCheck, Sparkles, UserPlus, Users } from 'lucide-react-native';
 import { APP_VERSION, CAN_LINK_TO_PRICING } from '@/config';
 import { useLicence } from '@/licence/LicenceContext';
 import { account, dateText, money } from '@/account/api';
@@ -50,6 +51,8 @@ function SignedOut() {
   );
 }
 
+const SIGN_OUT_MESSAGE = 'You will need your email and password to sign in again. Files and history stay on this phone.';
+
 function SignedIn() {
   const { customer, signOut, refresh, busy } = useLicence();
   const { me, loading, error, reload, act } = useMe();
@@ -68,19 +71,27 @@ function SignedIn() {
 
       {error ? <Notice tone="danger">{error}</Notice> : null}
 
+      {me?.verification?.required ? (
+        <Pressable onPress={() => router.push('/account/verify')} accessibilityRole="button" accessibilityLabel="Verify your email">
+          <Notice tone="warning" icon={MailCheck}>
+            {`Verify your email: enter the 6-digit code we sent to ${email}. You need it to buy a plan and add agents. Tap here.`}
+          </Notice>
+        </Pressable>
+      ) : null}
+
       <Reveal index={2}>
         <Section label="Plan">
           {sub ? (
             <View style={{ paddingVertical: space.md, gap: space.sm }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <T size={20} weight="800">{sub.planName} · {sub.seats} devices</T>
+                <T size={20} weight="800">{sub.planName} · {devicesLabel(sub.seats)}</T>
                 <StatusPill status={sub.status} />
               </View>
               <T muted>
                 {money(sub.priceCents, sub.currency)} every 30 days · {sub.autoRenew ? `renews ${dateText(sub.periodEnd)}` : `ends ${dateText(sub.periodEnd)}`}
               </T>
               {sub.card ? <T size={13} muted>Card {sub.card.masked}{sub.card.expiry ? ` · expires ${sub.card.expiry}` : ''}</T> : null}
-              {sub.pendingPlan ? <T size={13} muted>Changes to {sub.pendingPlan} ({sub.pendingSeats} devices) at renewal.</T> : null}
+              {sub.pendingPlan ? <T size={13} muted>Changes to {sub.pendingPlan} ({devicesLabel(sub.pendingSeats)}) at renewal.</T> : null}
               <Divider />
               <Row
                 icon={RefreshCw}
@@ -112,7 +123,7 @@ function SignedIn() {
       {sub ? (
         <Reveal index={3}>
           <Section label="Team">
-            <Row icon={Users} title="Agents and devices" subtitle={`${me?.agents.length ?? 0} of ${sub.seats} devices used · add, block or free a PC`} onPress={() => router.push('/account/team')} />
+            <Row icon={Users} title="Agents and devices" subtitle={`${me?.agents.length ?? 0} of ${devicesLabel(sub.seats)} used · add, block or free a PC`} onPress={() => router.push('/account/team')} />
           </Section>
         </Reveal>
       ) : null}
@@ -149,10 +160,28 @@ function SignedIn() {
             }
           />
           <Divider />
-          <Row icon={LogOut} title="Sign out" danger onPress={() => confirmAction('Sign out?', 'Files and history stay on this phone.', 'Sign out', () => void signOut(), false)} />
+          <Row icon={LogOut} title="Sign out" danger onPress={() => confirmAction('Sign out?', SIGN_OUT_MESSAGE, 'Sign out', () => void signOut(), false)} />
         </Section>
       </Reveal>
     </View>
+  );
+}
+
+/** Top-right of the Account header while signed in: Sign out, after a confirmation. */
+function HeaderSignOut() {
+  const c = useColors();
+  const { signOut } = useLicence();
+  return (
+    <Pressable
+      onPress={() => confirmAction('Sign out?', SIGN_OUT_MESSAGE, 'Sign out', () => void signOut(), false)}
+      accessibilityRole="button"
+      accessibilityLabel="Sign out"
+      hitSlop={8}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, marginRight: space.lg, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: c.border, opacity: pressed ? 0.6 : 1 })}
+    >
+      <LogOut size={16} color={c.danger} />
+      <T size={14} weight="700" color={c.danger}>Sign out</T>
+    </Pressable>
   );
 }
 
@@ -162,33 +191,36 @@ export default function AccountScreen() {
   const [refreshing, setRefreshing] = useState(false);
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: c.background }}
-      contentContainerStyle={{ padding: space.lg, gap: space.lg, paddingBottom: 120 }}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          tintColor={c.brand}
-          colors={[c.brand]}
-          onRefresh={async () => {
-            setRefreshing(true);
-            await refresh();
-            setRefreshing(false);
-          }}
-        />
-      }
-    >
-      <Reveal>
-        <StatusCard />
-      </Reveal>
-      {signedIn ? <SignedIn /> : <SignedOut />}
-      <Card>
-        <T weight="700">Privacy</T>
-        <T muted size={14}>
-          Most tools work on this phone and never upload your files. The few that need the FlipMyFile server delete your files right after processing.
-        </T>
-        <T muted size={12}>FlipMyFile {APP_VERSION}</T>
-      </Card>
-    </ScrollView>
+    <>
+      <Tabs.Screen options={{ headerRight: signedIn ? () => <HeaderSignOut /> : undefined }} />
+      <ScrollView
+        style={{ flex: 1, backgroundColor: c.background }}
+        contentContainerStyle={{ padding: space.lg, gap: space.lg, paddingBottom: 120 }}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            tintColor={c.brand}
+            colors={[c.brand]}
+            onRefresh={async () => {
+              setRefreshing(true);
+              await refresh();
+              setRefreshing(false);
+            }}
+          />
+        }
+      >
+        <Reveal>
+          <StatusCard />
+        </Reveal>
+        {signedIn ? <SignedIn /> : <SignedOut />}
+        <Card>
+          <T weight="700">Privacy</T>
+          <T muted size={14}>
+            Most tools work on this phone and never upload your files. The few that need the FlipMyFile server delete your files right after processing.
+          </T>
+          <T muted size={12}>FlipMyFile {APP_VERSION}</T>
+        </Card>
+      </ScrollView>
+    </>
   );
 }

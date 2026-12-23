@@ -1,5 +1,6 @@
+import { devicesLabel } from '@/account/plural';
 import { useState } from 'react';
-import { RefreshControl, ScrollView, View } from 'react-native';
+import { Alert, RefreshControl, ScrollView, View } from 'react-native';
 import { Stack } from 'expo-router';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
@@ -27,7 +28,7 @@ async function shareReceipt(token: string, p: Payment) {
     <p class="muted">${escapeHtml(r.customer.name)} · ${escapeHtml(r.customer.email)}</p>
     <table>
       <tr><td>Date</td><td>${escapeHtml(dateText(r.paidAt ?? r.createdAt))}</td></tr>
-      <tr><td>Item</td><td>${escapeHtml(`${KIND[r.kind]} · ${r.plan} plan, ${r.seats} devices, 30 days`)}</td></tr>
+      <tr><td>Item</td><td>${escapeHtml(`${KIND[r.kind]} · ${r.plan} plan, ${devicesLabel(r.seats)}, 30 days`)}</td></tr>
       <tr><td>Status</td><td>${escapeHtml(r.status)}</td></tr>
       <tr class="total"><td>Total</td><td>${escapeHtml(money(r.amountCents, r.currency))}</td></tr>
     </table>
@@ -42,6 +43,20 @@ export default function ReceiptsScreen() {
   const { me, loading, reload, token } = useMe();
   const [error, setError] = useState('');
   const payments = me?.payments ?? [];
+  const fail = (fallback: string) => (err: unknown) => setError(err instanceof Error ? err.message : fallback);
+  const choose = (t: string, p: Payment) =>
+    Alert.alert(`Receipt ${p.receiptNo}`, undefined, [
+      { text: 'Share as PDF', onPress: () => void shareReceipt(t, p).catch(fail('Couldn’t make the receipt.')) },
+      {
+        text: 'Email me this receipt',
+        onPress: () =>
+          void account
+            .emailReceipt(t, p.id)
+            .then(({ to }) => Alert.alert('Receipt emailed', `We sent receipt ${p.receiptNo} to ${to}.`))
+            .catch(fail('Couldn’t email the receipt.')),
+      },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
   return (
     <ScrollView style={{ flex: 1, backgroundColor: c.background }} contentContainerStyle={{ padding: space.lg, gap: space.lg, paddingBottom: 80 }} refreshControl={<RefreshControl refreshing={loading} onRefresh={() => void reload()} tintColor={c.brand} colors={[c.brand]} />}>
       <Stack.Screen options={{ title: 'Receipts' }} />
@@ -57,12 +72,7 @@ export default function ReceiptsScreen() {
                 title={`${money(p.amountCents, p.currency)} · ${KIND[p.kind]}`}
                 subtitle={`${p.receiptNo} · ${dateText(p.paidAt ?? p.createdAt)}${p.failureMessage ? ` · ${p.failureMessage}` : ''}`}
                 right={p.status === 'paid' ? <Share2 size={18} color={c.brandDeep} /> : <StatusPill status={p.status} />}
-                onPress={
-                  p.status === 'paid' && token
-                    ? () =>
-                        void shareReceipt(token, p).catch((err: unknown) => setError(err instanceof Error ? err.message : 'Couldn’t make the receipt.'))
-                    : undefined
-                }
+                onPress={p.status === 'paid' && token ? () => choose(token, p) : undefined}
               />
             </View>
           ))}

@@ -1,3 +1,4 @@
+import { devicesLabel } from '@/account/plural';
 import { useState } from 'react';
 import { Alert, RefreshControl, ScrollView, Share, View } from 'react-native';
 import { router, Stack } from 'expo-router';
@@ -66,13 +67,13 @@ export default function TeamScreen() {
   const actions = (a: Agent) => {
     const owner = a.email === me?.customer.email;
     Alert.alert(a.name, a.email, [
-      ...(a.pc ? [{ text: 'Free the PC', onPress: () => confirmAction('Free the PC?', `${a.name}'s current PC stops working; the key can then be used on another PC.`, 'Free PC', () => void act((t) => account.freePc(t, a.id), 'PC freed')) }] : []),
+      ...(a.pc ? [{ text: 'Free the PC', onPress: () => confirmAction(`Free ${a.name}'s PC?`, 'FlipMyFile Desktop is disconnected from the PC this key is activated on, and stops working there. The same product key can then be activated on another PC.', 'Free PC', () => void act((t) => account.freePc(t, a.id), 'PC freed')) }] : []),
       { text: 'Email the key again', onPress: () => void act((t) => account.resend(t, a.id), 'Email sent') },
       { text: 'Make a new key', onPress: () => confirmAction('Make a new key?', 'The old key stops working right away.', 'New key', () => void act((t) => account.reissue(t, a.id), 'New key made')) },
       ...(!owner
         ? [
             a.status === 'active'
-              ? { text: 'Block', style: 'destructive' as const, onPress: () => confirmAction('Block this agent?', 'Their PC and phone lock at the next check. You can unblock any time.', 'Block', () => void act((t) => account.blockAgent(t, a.id, true))) }
+              ? { text: 'Block', style: 'destructive' as const, onPress: () => confirmAction(`Block ${a.name}?`, 'Their FlipMyFile Desktop app and phone app lock at the next check, and they can’t use their product key until you unblock them.', 'Block agent', () => void act((t) => account.blockAgent(t, a.id, true))) }
               : { text: 'Unblock', onPress: () => void act((t) => account.blockAgent(t, a.id, false)) },
             { text: 'Remove agent', style: 'destructive' as const, onPress: () => confirmAction('Remove this agent?', 'Their key is deleted and the device is free for someone else.', 'Remove', () => void act((t) => account.removeAgent(t, a.id))) },
           ]
@@ -97,7 +98,7 @@ export default function TeamScreen() {
             <Card>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
                 <Users size={20} color={c.brandDeep} />
-                <T size={18} weight="800">{used} of {sub.seats} devices used</T>
+                <T size={18} weight="800">{used} of {devicesLabel(sub.seats)} used</T>
               </View>
               <View style={{ height: 8, borderRadius: 4, backgroundColor: c.container, overflow: 'hidden' }}>
                 <View style={{ width: `${Math.min(100, (used / sub.seats) * 100)}%`, height: 8, backgroundColor: c.brand }} />

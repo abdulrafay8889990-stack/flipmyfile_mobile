@@ -4,7 +4,7 @@ import { router, Stack } from 'expo-router';
 import { LogIn } from 'lucide-react-native';
 import { useLicence } from '@/licence/LicenceContext';
 import { AuthFrame, errorText, LinkRow, Small } from '@/account/AuthForm';
-import { Button, Field, Input, Notice, T } from '@/ui';
+import { Button, Field, Input, Notice, PasswordInput, T } from '@/ui';
 import { useColors } from '@/theme';
 
 export default function SignIn() {
@@ -32,7 +32,7 @@ export default function SignIn() {
           <Input value={email} onChangeText={setEmail} placeholder="you@example.com" keyboardType="email-address" autoComplete="email" textContentType="emailAddress" />
         </Field>
         <Field label="Password">
-          <Input value={password} onChangeText={setPassword} placeholder="Your password" secureTextEntry autoComplete="password" textContentType="password" onSubmitEditing={() => void submit()} />
+          <PasswordInput value={password} onChangeText={setPassword} placeholder="Your password" autoComplete="password" textContentType="password" onSubmitEditing={() => void submit()} />
         </Field>
         {error ? <Notice tone="danger">{error}</Notice> : null}
         <Button title="Sign in" icon={LogIn} busy={busy} disabled={!email || !password} onPress={() => void submit()} />
