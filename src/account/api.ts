@@ -182,6 +182,7 @@ export const account = {
   checkout: (token: string, input: { plan: PlanId; seats?: number; billing: BillingAddress; method?: PaymentMethod }) =>
     request<{ payUrl: string }>('POST', '/billing/checkout', { ...input, acceptTerms: true, returnTo: 'app' }, token),
   payNow: (token: string, billing: BillingAddress, method?: PaymentMethod) => request<{ payUrl: string }>('POST', '/billing/pay-now', { billing, method, returnTo: 'app' }, token),
+  planQuote: (token: string, plan: PlanId, seats?: number) => request<PlanQuote>('POST', '/billing/plan-quote', { plan, seats }, token),
   changePlan: (token: string, input: { plan: PlanId; seats?: number; billing?: BillingAddress; method?: PaymentMethod }) =>
     request<{ applied: 'none' | 'at_renewal' | 'now' | 'payment'; payUrl?: string; amountCents?: number }>('POST', '/billing/change-plan', { ...input, returnTo: 'app' }, token),
   confirm: (token: string, ref: string) => request<{ payment: Payment; subscription: Subscription | null }>('POST', '/billing/confirm', { ref }, token),
@@ -220,6 +221,23 @@ export async function payInApp(token: string, payUrl: string): Promise<PayOutcom
     await sleep(1500);
   }
   return { kind: 'pending' };
+}
+
+/** What a plan change costs, from the server (the same numbers it charges). */
+export interface PlanQuote {
+  change: 'upgrade' | 'downgrade' | 'none';
+  plan: PlanId;
+  seats: number;
+  priceCents: number;
+  current: { plan: PlanId; seats: number; priceCents: number };
+  daysLeft: number;
+  periodDays: number;
+  periodEnd: string;
+  newPlanCents: number;
+  creditCents: number;
+  amountCents: number;
+  currency: string;
+  startsAt: string;
 }
 
 export const money = (cents: number, currency = 'USD') =>

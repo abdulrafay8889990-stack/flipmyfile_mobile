@@ -8,7 +8,8 @@ import { SvgXml } from 'react-native-svg';
 import MARKS from '../../../assets/pay/marks.json';
 import { CAN_LINK_TO_PRICING } from '@/config';
 import { useLicence } from '@/licence/LicenceContext';
-import { account, METHOD_INFO, methodsOf, money, payInApp, type PaymentMethod, type PlanId, type PlansInfo } from '@/account/api';
+import { account, METHOD_INFO, methodsOf, money, payInApp, type PaymentMethod, type PlanId, type PlanQuote, type PlansInfo } from '@/account/api';
+import { PlanQuoteCard } from '@/account/PlanQuoteCard';
 import { addressComplete, BillingForm, EMPTY_ADDRESS, loadAddress, saveAddress } from '@/account/BillingForm';
 import { errorText } from '@/account/AuthForm';
 import { FieldError } from '@/account/api';
@@ -43,6 +44,28 @@ export default function PlansScreen() {
   const [doneText, setDoneText] = useState('');
   const [method, setMethod] = useState<PaymentMethod>('card');
   const [needsVerify, setNeedsVerify] = useState(false);
+  // Change plan: the server's exact price for the picked plan (prorated for the days left),
+  // kept with the plan it was asked for so a stale answer is never shown.
+  const quoteKey = `${plan}:${plan === 'CUSTOM' ? seats : ''}`;
+  const [quoted, setQuoted] = useState<{ key: string; quote: PlanQuote | null } | null>(null);
+  const quote = quoted?.key === quoteKey ? quoted.quote : null;
+  const quoting = mode === 'change' && quoted?.key !== quoteKey;
+
+  useEffect(() => {
+    if (mode !== 'change' || !token || !info) return;
+    let live = true;
+    const key = `${plan}:${plan === 'CUSTOM' ? seats : ''}`;
+    const timer = setTimeout(() => {
+      account.planQuote(token, plan, plan === 'CUSTOM' ? seats : undefined).then(
+        (q) => live && setQuoted({ key, quote: q }),
+        () => live && setQuoted({ key, quote: null }),
+      );
+    }, 250);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [mode, token, info, plan, seats]);
 
   useEffect(() => {
     void account.plans().then((p) => {
@@ -220,7 +243,7 @@ export default function PlansScreen() {
             {mode !== 'renew' ? (
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                 <T weight="800" size={17}>{info?.plans.find((p) => p.id === plan)?.name} · {devicesLabel(plan === 'CUSTOM' ? seats : info?.plans.find((p) => p.id === plan)?.seats)}</T>
-                <T weight="800" size={17} color={c.brandDeep}>{money(priceOf(plan))}</T>
+                <T weight="800" size={17} color={c.brandDeep}>{mode === 'change' && quote?.amountCents ? `${money(quote.amountCents, quote.currency)} now` : money(priceOf(plan))}</T>
               </View>
             ) : null}
             <T size={13} muted>Billing details for your receipt and the payment{charge}.</T>
@@ -234,12 +257,14 @@ export default function PlansScreen() {
         </Reveal>
       )}
 
+      {mode === 'change' && step === 'plan' && info ? <PlanQuoteCard quote={quote} loading={quoting} /> : null}
+
       {error ? <Notice tone="danger">{error}</Notice> : null}
       {needsVerify ? <Button title="Verify my email" icon={ShieldCheck} variant="secondary" onPress={() => router.push('/account/verify?sent=0')} /> : null}
       {info && !info.paymentsEnabled ? <Notice tone="warning">Payments are being set up. Please try again later.</Notice> : null}
 
       <Button
-        title={step === 'plan' ? (mode === 'change' ? 'Change to this plan' : 'Continue') : 'Continue to payment'}
+        title={step === 'plan' ? (mode === 'change' ? (quote?.amountCents ? `Upgrade · pay ${money(quote.amountCents, quote.currency)}` : 'Change to this plan') : 'Continue') : 'Continue to payment'}
         icon={step === 'plan' ? ShieldCheck : CreditCard}
         busy={busy}
         disabled={!info || (step === 'billing' && !addressComplete(address))}
