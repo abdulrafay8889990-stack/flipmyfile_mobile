@@ -8,7 +8,7 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
  * FMF_API_URL / FMF_SITE_URL point a development build at a local server.
  */
 const channel = process.env.APP_CHANNEL === 'web' ? 'web' : 'store';
-const VERSION = '1.1.2';
+const VERSION = '1.1.3';
 const BRAND = '#EF3E36';
 const NIGHT = '#120D10';
 const LOCAL_API = (process.env.FMF_API_URL ?? '').startsWith('http://');
@@ -34,7 +34,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   android: {
     ...config.android,
     package: 'space.flipmyfile.app',
-    versionCode: 4,
+    versionCode: 5,
     adaptiveIcon: {
       backgroundColor: BRAND,
       foregroundImage: './assets/images/android-icon-foreground.png',

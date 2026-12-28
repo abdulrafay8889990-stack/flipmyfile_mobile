@@ -24,6 +24,13 @@ describe('trial', () => {
   });
 });
 
+describe('trial on first launch', () => {
+  it('never shows more days than the trial has, even with a clock read just before install', () => {
+    // The screen's clock can be read a moment before the fresh install time is stored.
+    expect(evaluate(freshState(T0 + 50), T0).status).toMatchObject({ kind: 'trial', daysLeft: TRIAL_DAYS });
+  });
+});
+
 describe('signed in with a plan', () => {
   const withPlan = (checkedAt: number, accessUntil: string | null, active = true): Stored => ({
     ...freshState(T0 - 30 * DAY),

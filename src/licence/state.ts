@@ -64,7 +64,9 @@ export function evaluate(stored: Stored, now: number): { status: Status; next: S
 
   const endsAt = trialStart(stored) + TRIAL_DAYS * DAY;
   if (now < endsAt) {
-    return { status: { kind: 'trial', daysLeft: Math.max(1, Math.ceil((endsAt - now) / DAY)), endsAt }, next };
+    // Capped: the screen may evaluate with a clock read a moment before the install time was
+    // stored, which would otherwise round a fresh 14-day trial up to "15 days left".
+    return { status: { kind: 'trial', daysLeft: Math.min(TRIAL_DAYS, Math.max(1, Math.ceil((endsAt - now) / DAY))), endsAt }, next };
   }
   const reason: LockReason = !e ? 'trial_ended' : e.active ? 'check_needed' : 'no_plan';
   return { status: { kind: 'locked', reason }, next };
