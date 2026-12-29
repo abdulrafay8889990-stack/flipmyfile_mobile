@@ -233,7 +233,7 @@ export default function ToolScreen() {
       }
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       setResult(out);
-      await addHistory({ id: `${Date.now()}`, toolId: tool.id, toolName: tool.name, createdAt: Date.now(), files: out.files, text: out.text, note: out.note });
+      await addHistory({ id: `${Date.now()}`, toolId: tool.id, toolName: tool.name, createdAt: Date.now(), files: out.files, text: out.text, note: out.note ?? out.details?.slice(0, 3).map((d) => d.value.replace(/ \(.*\)$/, '')).join(' · ') });
     } catch (err) {
       if (err instanceof RemoteError && err.code === 'cancelled') return;
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
@@ -318,7 +318,7 @@ export default function ToolScreen() {
         </Reveal>
       )}
 
-      {result && <ResultView files={result.files} text={result.text} note={result.note} zipName={`${tool.id}.zip`} />}
+      {result && <ResultView files={result.files} text={result.text} note={result.note} details={result.details} zipName={`${tool.id}.zip`} />}
       {result && <Button title="Start over" variant="secondary" onPress={() => { setResult(null); setFiles([]); }} />}
     </Screen>
   );

@@ -13,6 +13,8 @@ import {
   ToolInputError,
   watermark,
   compressLossless,
+  exifOrientation,
+  pageSetup,
 } from '../engines/pdf';
 
 /** A PDF whose page N is N×100 points wide, so pages can be told apart after copying. */
@@ -94,5 +96,105 @@ describe('PDF tools', () => {
   it('rewrites a PDF losslessly and refuses non-PDFs', async () => {
     expect(await pageCount(await compressLossless(await samplePdf(2)))).toBe(2);
     await expect(merge([new Uint8Array([1, 2, 3]), await samplePdf(1)])).rejects.toThrow(/not a readable PDF/);
+  });
+});
+
+describe('Scan to PDF page setup (QA: show the applied settings)', () => {
+  const opts = (pageSize: string, orientation = 'portrait', margin = '0') => ({ pageSize, orientation, margin });
+
+  it('reads A4 landscape with a small margin back from the file', async () => {
+    const made = await imagesToPdf([{ bytes: PNG, kind: 'png' }], opts('a4', 'landscape', '20'));
+    expect(await pageSetup(made, opts('a4', 'landscape', '20'))).toEqual([
+      { label: 'Page size', value: 'A4 (297 × 210 mm)' },
+      { label: 'Orientation', value: 'Landscape' },
+      { label: 'Margin', value: 'Small (7 mm)' },
+      { label: 'Photo', value: 'Whole photo' },
+      { label: 'Pages', value: '1' },
+    ]);
+  });
+
+  it('reads US Letter portrait with a big margin', async () => {
+    const made = await imagesToPdf([{ bytes: JPG, kind: 'jpg' }, { bytes: PNG, kind: 'png' }], opts('letter', 'portrait', '40'));
+    const rows = await pageSetup(made, opts('letter', 'portrait', '40'));
+    expect(rows.map((r) => r.value)).toEqual(['US Letter (216 × 279 mm)', 'Portrait', 'Big (14 mm)', 'Whole photo', '2']);
+  });
+
+  /** The JPEG fixture with its frame header claiming a phone photo's size (pdf-lib reads only the header). */
+  const sized = (width: number, height: number) => {
+    const out = Uint8Array.from(JPG);
+    for (let i = 2; i + 8 < out.length; i++) {
+      if (out[i] === 0xff && (out[i + 1] === 0xc0 || out[i + 1] === 0xc2)) {
+        out[i + 5] = height >> 8; out[i + 6] = height & 255; out[i + 7] = width >> 8; out[i + 8] = width & 255;
+        return out;
+      }
+    }
+    throw new Error('no frame header');
+  };
+
+  it('keeps "Same as photo" pages to a printable size, in the photo’s shape', async () => {
+    const made = await imagesToPdf([{ bytes: sized(3000, 4000), kind: 'jpg' }], opts('fit'));
+    const page = (await PDFDocument.load(made)).getPage(0);
+    expect(Math.round(page.getHeight())).toBe(842);
+    expect(Math.round(page.getWidth())).toBe(631);
+    expect(await pageSetup(made, opts('fit'))).toEqual([
+      { label: 'Page size', value: 'Same as photo (223 × 297 mm)' },
+      { label: 'Orientation', value: 'Portrait (follows the photo)' },
+      { label: 'Margin', value: 'No margin' },
+      { label: 'Pages', value: '1' },
+    ]);
+  });
+
+  it('lists mixed orientations when each page follows its photo', async () => {
+    const made = await imagesToPdf([{ bytes: sized(3000, 4000), kind: 'jpg' }, { bytes: sized(4000, 3000), kind: 'jpg' }], opts('fit', 'portrait', '20'));
+    const rows = await pageSetup(made, opts('fit', 'portrait', '20'));
+    expect(rows.map((r) => r.value)).toEqual(['Same as photo (each page matches its photo)', '1 portrait, 1 landscape (follows each photo)', 'Small (7 mm)', '2']);
+  });
+});
+
+describe('Scan to PDF orientation and fill (Bg-23)', () => {
+  const sized = (width: number, height: number) => {
+    const out = Uint8Array.from(JPG);
+    for (let i = 2; i + 8 < out.length; i++) {
+      if (out[i] === 0xff && (out[i + 1] === 0xc0 || out[i + 1] === 0xc2)) {
+        out[i + 5] = height >> 8; out[i + 6] = height & 255; out[i + 7] = width >> 8; out[i + 8] = width & 255;
+        return out;
+      }
+    }
+    throw new Error('no frame header');
+  };
+
+  it('Auto turns each A4 page to match its photo', async () => {
+    const options = { pageSize: 'a4', orientation: 'auto', margin: '0' };
+    const made = await imagesToPdf([{ bytes: sized(4000, 3000), kind: 'jpg' }, { bytes: sized(3000, 4000), kind: 'jpg' }], options);
+    const doc = await PDFDocument.load(made);
+    expect(doc.getPages().map((p) => [Math.round(p.getWidth()), Math.round(p.getHeight())])).toEqual([[842, 595], [595, 842]]);
+    expect((await pageSetup(made, options))[1]!.value).toBe('1 portrait, 1 landscape (follows each photo)');
+  });
+
+  it('Fill the page clips to the margin box and says so', async () => {
+    const options = { pageSize: 'a4', orientation: 'portrait', margin: '0', scale: 'fill' };
+    const made = await imagesToPdf([{ bytes: sized(4000, 3000), kind: 'jpg' }], options);
+    expect((await pageSetup(made, options)).find((r) => r.label === 'Photo')!.value).toBe('Fills the page (edges trimmed)');
+  });
+});
+
+describe('exifOrientation', () => {
+  /** A JPEG header with only an EXIF orientation tag. */
+  const tagged = (value: number, little = false) => {
+    const u16 = (n: number) => (little ? [n & 255, n >> 8] : [n >> 8, n & 255]);
+    const u32 = (n: number) => (little ? [...u16(n & 0xffff), ...u16(n >>> 16)] : [...u16(n >>> 16), ...u16(n & 0xffff)]);
+    const tiff = [...(little ? [0x49, 0x49] : [0x4d, 0x4d]), ...u16(42), ...u32(8), ...u16(1), ...u16(0x0112), ...u16(3), ...u32(1), ...u16(value), 0, 0, ...u32(0)];
+    const app1 = [0x45, 0x78, 0x69, 0x66, 0, 0, ...tiff];
+    return Uint8Array.from([0xff, 0xd8, 0xff, 0xe1, (app1.length + 2) >> 8, (app1.length + 2) & 255, ...app1, 0xff, 0xd9]);
+  };
+
+  it('finds the tag in big- and little-endian EXIF', () => {
+    expect(exifOrientation(tagged(6))).toBe(6);
+    expect(exifOrientation(tagged(8, true))).toBe(8);
+  });
+
+  it('treats untagged JPEGs and other files as upright', () => {
+    expect(exifOrientation(JPG)).toBe(1);
+    expect(exifOrientation(PNG)).toBe(1);
   });
 });

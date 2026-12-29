@@ -1,4 +1,4 @@
-import { degrees, PDFDocument, rgb, StandardFonts } from 'pdf-lib';
+import { clip, degrees, endPath, PDFDocument, popGraphicsState, pushGraphicsState, rectangle, rgb, StandardFonts } from 'pdf-lib';
 
 /**
  * PDF tools that run entirely on the phone, on bytes in and bytes out (pdf-lib, pure JS).
@@ -161,28 +161,133 @@ export interface PageImage {
 }
 
 const SIZES = { a4: [595.28, 841.89], letter: [612, 792] } as const;
+/** "Same as photo" pages are kept to A4's long side at most: a phone photo at one point per pixel would be a page over a metre tall. */
+const FIT_LONG_SIDE = 841.89;
 
 /** Images → one PDF, a page per image (JPG/PNG; other formats are converted to JPG before). */
-export async function imagesToPdf(images: PageImage[], opts: { orientation?: string; pageSize?: string; margin?: string | number }): Promise<Uint8Array> {
+export async function imagesToPdf(images: PageImage[], opts: { orientation?: string; pageSize?: string; margin?: string | number; scale?: string }): Promise<Uint8Array> {
   if (images.length === 0) throw new ToolInputError('Add at least one image.');
   const doc = await PDFDocument.create();
   const margin = Math.max(0, Number(opts.margin ?? 0));
   for (const img of images) {
     const embedded = img.kind === 'png' ? await doc.embedPng(img.bytes) : await doc.embedJpg(img.bytes);
     if (opts.pageSize === 'fit' || !opts.pageSize) {
-      const page = doc.addPage([embedded.width + 2 * margin, embedded.height + 2 * margin]);
-      page.drawImage(embedded, { x: margin, y: margin, width: embedded.width, height: embedded.height });
+      const shrink = Math.min(1, FIT_LONG_SIDE / Math.max(embedded.width, embedded.height));
+      const dw = embedded.width * shrink;
+      const dh = embedded.height * shrink;
+      const page = doc.addPage([dw + 2 * margin, dh + 2 * margin]);
+      page.drawImage(embedded, { x: margin, y: margin, width: dw, height: dh });
       continue;
     }
     const [w0, h0] = SIZES[opts.pageSize as keyof typeof SIZES] ?? SIZES.a4;
-    const [w, h] = opts.orientation === 'landscape' ? [h0, w0] : [w0, h0];
+    // Auto (Bg-23): each page turns to match its photo, so a wide photo isn't shrunk onto a tall page.
+    const landscape = opts.orientation === 'auto' ? embedded.width > embedded.height : opts.orientation === 'landscape';
+    const [w, h] = landscape ? [h0, w0] : [w0, h0];
     const page = doc.addPage([w, h]);
-    const scale = Math.min((w - 2 * margin) / embedded.width, (h - 2 * margin) / embedded.height);
+    const fill = opts.scale === 'fill';
+    // Whole photo fits inside the margins; Fill covers them and the overflow is clipped. Never stretched.
+    const scale = (fill ? Math.max : Math.min)((w - 2 * margin) / embedded.width, (h - 2 * margin) / embedded.height);
     const dw = embedded.width * scale;
     const dh = embedded.height * scale;
+    if (fill) page.pushOperators(pushGraphicsState(), rectangle(margin, margin, w - 2 * margin, h - 2 * margin), clip(), endPath());
     page.drawImage(embedded, { x: (w - dw) / 2, y: (h - dh) / 2, width: dw, height: dh });
+    if (fill) page.pushOperators(popGraphicsState());
   }
   return save(doc);
+}
+
+/** One line of the settings shown with a result. */
+export interface ResultDetail {
+  label: string;
+  value: string;
+}
+
+const MM_PER_PT = 25.4 / 72;
+const mm = (pt: number) => Math.round(pt * MM_PER_PT);
+const near = (a: number, b: number) => Math.abs(a - b) < 2;
+const MARGINS: Record<string, string> = { '0': 'No margin', '20': 'Small', '40': 'Big' };
+
+/** Name a page by its measured size: A4, US Letter, or its size in mm. */
+function sizeName(width: number, height: number): string {
+  const [short, long] = width < height ? [width, height] : [height, width];
+  if (near(short, SIZES.a4[0]) && near(long, SIZES.a4[1])) return 'A4';
+  if (near(short, SIZES.letter[0]) && near(long, SIZES.letter[1])) return 'US Letter';
+  return '';
+}
+
+/**
+ * The page setup of a made PDF, read back from the file itself (not from the
+ * options), so the result screen shows what was really applied.
+ */
+export async function pageSetup(bytes: Uint8Array, opts: { orientation?: string; pageSize?: string; margin?: string | number; scale?: string }): Promise<ResultDetail[]> {
+  const sizes = (await load(bytes)).getPages().map((p) => p.getSize());
+  if (!sizes.length) return [];
+  const fit = opts.pageSize === 'fit' || !opts.pageSize;
+  const same = sizes.every((s) => near(s.width, sizes[0]!.width) && near(s.height, sizes[0]!.height));
+  const { width, height } = sizes[0]!;
+  const dims = `${mm(width)} × ${mm(height)} mm`;
+  const named = sizeName(width, height);
+
+  const size = fit
+    ? same
+      ? `Same as photo (${dims})`
+      : 'Same as photo (each page matches its photo)'
+    : `${named || 'Custom'} (${dims})`;
+
+  const landscape = sizes.filter((s) => s.width > s.height).length;
+  const portrait = sizes.length - landscape;
+  const follows = fit || opts.orientation === 'auto';
+  const orientation =
+    landscape && portrait
+      ? `${portrait} portrait, ${landscape} landscape${follows ? ' (follows each photo)' : ''}`
+      : `${landscape ? 'Landscape' : 'Portrait'}${follows ? ` (follows the photo${sizes.length > 1 ? 's' : ''})` : ''}`;
+
+  const key = String(Number(opts.margin ?? 0));
+  const marginPt = Number(key);
+  const margin = `${MARGINS[key] ?? 'Custom'}${marginPt ? ` (${Math.round(marginPt * MM_PER_PT)} mm)` : ''}`;
+
+  return [
+    { label: 'Page size', value: size },
+    { label: 'Orientation', value: orientation },
+    { label: 'Margin', value: margin },
+    ...(fit ? [] : [{ label: 'Photo', value: opts.scale === 'fill' ? 'Fills the page (edges trimmed)' : 'Whole photo' }]),
+    { label: 'Pages', value: String(sizes.length) },
+  ];
+}
+
+/**
+ * The EXIF orientation of a JPEG (1 = upright; 2–8 = flipped or turned). pdf-lib
+ * draws the stored pixels and ignores this tag, so a phone photo taken sideways
+ * would land sideways on its page.
+ */
+export function exifOrientation(bytes: Uint8Array): number {
+  if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return 1;
+  let i = 2;
+  while (i + 4 < bytes.length && bytes[i] === 0xff) {
+    const marker = bytes[i + 1]!;
+    const length = (bytes[i + 2]! << 8) | bytes[i + 3]!;
+    if (marker === 0xda || marker === 0xd9) break;
+    // APP1 "Exif\0\0" followed by a TIFF header.
+    if (marker === 0xe1 && bytes[i + 4] === 0x45 && bytes[i + 5] === 0x78 && bytes[i + 6] === 0x69 && bytes[i + 7] === 0x66) {
+      const tiff = i + 10;
+      const little = bytes[tiff] === 0x49;
+      const u16 = (o: number) => (little ? bytes[o]! | (bytes[o + 1]! << 8) : (bytes[o]! << 8) | bytes[o + 1]!);
+      const u32 = (o: number) => (little ? u16(o) | (u16(o + 2) << 16) : (u16(o) << 16) | u16(o + 2)) >>> 0;
+      const ifd = tiff + u32(tiff + 4);
+      const count = u16(ifd);
+      for (let e = 0; e < count; e++) {
+        const entry = ifd + 2 + e * 12;
+        if (entry + 10 > bytes.length) break;
+        if (u16(entry) === 0x0112) {
+          const value = u16(entry + 8);
+          return value >= 1 && value <= 8 ? value : 1;
+        }
+      }
+      return 1;
+    }
+    i += 2 + length;
+  }
+  return 1;
 }
 
 /** Lossless clean-up: rewrites the file with object streams and drops unused objects. */

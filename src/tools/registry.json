@@ -1313,15 +1313,22 @@
           "name": "orientation",
           "label": "Page orientation",
           "type": "select",
-          "defaultValue": "portrait",
+          "defaultValue": "auto",
           "options": [
             {
+              "value": "auto",
+              "label": "Auto",
+              "hint": "Each page turns to match its photo"
+            },
+            {
               "value": "portrait",
-              "label": "Portrait"
+              "label": "Portrait",
+              "hint": "Tall pages"
             },
             {
               "value": "landscape",
-              "label": "Landscape"
+              "label": "Landscape",
+              "hint": "Wide pages"
             }
           ]
         },
@@ -1334,17 +1341,17 @@
             {
               "value": "a4",
               "label": "A4",
-              "hint": "297 x 210 mm"
+              "hint": "210 × 297 mm"
             },
             {
               "value": "letter",
               "label": "US Letter",
-              "hint": "8.5 x 11 in"
+              "hint": "8.5 × 11 in"
             },
             {
               "value": "fit",
               "label": "Same as photo",
-              "hint": "Page matches the image"
+              "hint": "Page matches the photo, no white edges"
             }
           ]
         },
@@ -1360,11 +1367,32 @@
             },
             {
               "value": "20",
-              "label": "Small"
+              "label": "Small",
+              "hint": "7 mm"
             },
             {
               "value": "40",
-              "label": "Big"
+              "label": "Big",
+              "hint": "14 mm"
+            }
+          ]
+        },
+        {
+          "name": "scale",
+          "label": "Photo on the page",
+          "type": "select",
+          "defaultValue": "whole",
+          "help": "A photo rarely has the exact shape of an A4 or Letter page. “Whole photo” keeps every part of it and leaves white edges on two sides; “Fill the page” covers the page edge to edge and trims the overflow. Neither stretches the photo.",
+          "options": [
+            {
+              "value": "whole",
+              "label": "Whole photo",
+              "hint": "Nothing cut off"
+            },
+            {
+              "value": "fill",
+              "label": "Fill the page",
+              "hint": "Edge to edge, trims a little"
             }
           ]
         }

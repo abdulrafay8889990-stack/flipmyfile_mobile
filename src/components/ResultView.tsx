@@ -6,6 +6,7 @@ import { Download, FileText, Share2 } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import type { SavedFile } from '@/files';
 import { zipResults } from '@/engines/run';
+import type { ResultDetail } from '@/engines/pdf';
 import { Button, Card, DoneCheck, formatBytes, T } from '@/ui';
 import { space, useColors } from '@/theme';
 
@@ -23,7 +24,7 @@ export async function saveToPhotos(files: SavedFile[]) {
   Alert.alert(files.length === 1 ? 'Saved to Photos' : `${files.length} images saved to Photos`);
 }
 
-export function ResultView({ files, text, note, zipName }: { files: SavedFile[]; text?: string; note?: string; zipName: string }) {
+export function ResultView({ files, text, note, details, zipName }: { files: SavedFile[]; text?: string; note?: string; details?: ResultDetail[]; zipName: string }) {
   const c = useColors();
   const [zipping, setZipping] = useState(false);
   const images = files.filter(isImage);
@@ -38,6 +39,17 @@ export function ResultView({ files, text, note, zipName }: { files: SavedFile[];
           {note ? <T size={13.5} muted>{note}</T> : null}
         </View>
       </View>
+      {details?.length ? (
+        <View accessibilityLabel="Settings applied to the PDF" style={{ backgroundColor: c.cardMuted, borderRadius: 12, paddingHorizontal: space.md, paddingVertical: space.sm }}>
+          <T size={12} weight="700" muted style={{ marginBottom: 2 }}>APPLIED TO YOUR PDF</T>
+          {details.map((d) => (
+            <View key={d.label} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.md, paddingVertical: 4 }}>
+              <T size={13.5} muted>{d.label}</T>
+              <T size={13.5} weight="600" style={{ flexShrink: 1, textAlign: 'right' }}>{d.value}</T>
+            </View>
+          ))}
+        </View>
+      ) : null}
       {text ? (
         <View style={{ gap: space.sm }}>
           <T selectable size={14} style={{ backgroundColor: c.cardMuted, padding: space.md, borderRadius: 12 }}>

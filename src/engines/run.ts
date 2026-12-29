@@ -16,6 +16,8 @@ export interface RunResult {
   files: SavedFile[];
   text?: string;
   note?: string;
+  /** Settings read back from the result (e.g. a scan's page size), shown as rows. */
+  details?: pdf.ResultDetail[];
 }
 
 type Options = Record<string, string>;
@@ -30,7 +32,14 @@ const isSvg = (p: Picked) => ext(p) === 'svg' || /svg/i.test(p.mimeType ?? '');
 
 /** JPG and PNG go into a PDF as they are; anything else (HEIC, WebP…) is converted to JPG first. */
 async function pdfImage(p: Picked): Promise<pdf.PageImage> {
-  if (isJpeg(p)) return { bytes: await readBytes(p.uri), kind: 'jpg' };
+  if (isJpeg(p)) {
+    const bytes = await readBytes(p.uri);
+    // A sideways-tagged photo is redrawn upright: the PDF must show it as the phone does.
+    if (pdf.exifOrientation(bytes) === 1) return { bytes, kind: 'jpg' };
+    const ref = await ImageManipulator.manipulate(p.uri).renderAsync();
+    const out = await ref.saveAsync({ format: SaveFormat.JPEG, compress: 0.92 });
+    return { bytes: await readBytes(out.uri), kind: 'jpg' };
+  }
   if (isPng(p)) return { bytes: await readBytes(p.uri), kind: 'png' };
   if (isSvg(p)) throw new NeedsServer();
   const ref = await ImageManipulator.manipulate(p.uri).renderAsync();
@@ -182,7 +191,9 @@ export async function runTool(toolId: string, inputs: Picked[], options: Options
     case 'scan-to-pdf': {
       const images = [];
       for (const p of inputs) images.push(await pdfImage(p));
-      return one(await pdf.imagesToPdf(images, options), toolId === 'scan-to-pdf' ? 'scan.pdf' : `${base}.pdf`);
+      const made = await pdf.imagesToPdf(images, options);
+      const result = await one(made, toolId === 'scan-to-pdf' ? 'scan.pdf' : `${base}.pdf`);
+      return { ...result, details: await pdf.pageSetup(made, options) };
     }
     case 'word-to-pdf':
     case 'docx-to-pdf': {
